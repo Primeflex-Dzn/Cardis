@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { FlipCard, type FlipCardSide } from "@/components/ui/flip-card";
 import { MagneticCard } from "@/components/ui/magnetic-card";
 import { Panel } from "@/components/ui/panel";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsPanels, TabsTrigger } from "@/components/ui/tabs";
 import {
   motionPropSpecs,
   motionTokenSpecs,
@@ -192,7 +192,7 @@ export function MotionShowcase() {
         </Panel>
       </div>
 
-      {/* MagneticCard 3 Variants */}
+        {/* MagneticCard 3 Variants */}
       <Panel
         variant="surface"
         className="flex flex-col gap-4 border border-border"
@@ -253,6 +253,98 @@ export function MotionShowcase() {
             </div>
           </MagneticCard>
         </div>
+      </Panel>
+
+      {/* TabsPanels Demo (3 Varying Heights) */}
+      <Panel
+        variant="surface"
+        data-testid="ds-tabs-panels-demo"
+        className="flex flex-col gap-4 border border-border"
+      >
+        <div>
+          <h3 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            TabsPanels — Directional Slide &amp; Fade (Varying Heights)
+          </h3>
+          <p className="text-xs leading-4 text-text-muted">
+            Direction derives automatically from tab order (+32px / -32px with
+            base 250ms &amp; standard easing), overlapping cleanly during exit
+            and adapting smoothly across different panel heights.
+          </p>
+        </div>
+
+        <Tabs defaultValue="overview" className="flex flex-col gap-4">
+          <TabsList variant="pills" data-testid="ds-motion-panels-tabs">
+            <TabsTrigger value="overview" label="Overview" />
+            <TabsTrigger value="details" label="Details" />
+            <TabsTrigger value="preferences" label="Preferences" />
+          </TabsList>
+
+          <TabsPanels className="rounded-lg border border-border bg-surface-subtle p-4">
+            <TabsContent value="overview">
+              <div
+                data-testid="ds-panels-overview"
+                className="flex flex-col gap-1"
+              >
+                <span className="text-[13px] leading-5 font-medium text-text">
+                  Overview (Compact — 1 row)
+                </span>
+                <p className="text-xs leading-4 text-text-muted">
+                  Short summary block for direction baseline comparison.
+                </p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="details">
+              <div
+                data-testid="ds-panels-details"
+                className="flex flex-col gap-3"
+              >
+                <span className="text-[13px] leading-5 font-medium text-text">
+                  Details (Medium — 3 rows)
+                </span>
+                <p className="text-xs leading-4 text-text-muted">
+                  Row 1: Typography and spacing tokens resolve cleanly.
+                </p>
+                <p className="text-xs leading-4 text-text-muted">
+                  Row 2: Entering panel pushes container height cleanly while
+                  exiting panel overlaps via absolute positioning.
+                </p>
+                <p className="text-xs leading-4 text-text-muted">
+                  Row 3: Try ?motion=slow to inspect mid-transition overlap.
+                </p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="preferences">
+              <div
+                data-testid="ds-panels-preferences"
+                className="flex flex-col gap-3"
+              >
+                <span className="text-[13px] leading-5 font-medium text-text">
+                  Preferences (Tall — 5 rows)
+                </span>
+                <p className="text-xs leading-4 text-text-muted">
+                  Item 1: Base UI keepMounted preserves aria-labelledby &amp;
+                  aria-controls.
+                </p>
+                <p className="text-xs leading-4 text-text-muted">
+                  Item 2: Exiting panel receives aria-hidden and inert while
+                  leaving.
+                </p>
+                <p className="text-xs leading-4 text-text-muted">
+                  Item 3: Under prefers-reduced-motion, slide becomes 0px and
+                  crossfades in 150ms.
+                </p>
+                <p className="text-xs leading-4 text-text-muted">
+                  Item 4: Rapid clicks retarget smoothly without jumps.
+                </p>
+                <p className="text-xs leading-4 text-text-muted">
+                  Item 5: Focus remains on the activated tab trigger.
+                </p>
+              </div>
+            </TabsContent>
+          </TabsPanels>
+        </Tabs>
       </Panel>
 
       {/* Token & Prop Tables */}

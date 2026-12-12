@@ -48,6 +48,7 @@ import { ColorsTabShowcase } from "./ColorsTabShowcase";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { MotionShowcase } from "./MotionShowcase";
 import { TemplateEngineShowcase } from "./TemplateEngineShowcase";
+import { ToastShowcase } from "./ToastShowcase";
 
 function StatusTag({ status }: { status: TokenStatus }) {
   return (
@@ -423,6 +424,14 @@ export default function DesignSystemPage() {
             Components (Variants &amp; States)
           </h2>
           <ComponentShowcase />
+        </section>
+
+        {/* Toast */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            Toast Notifications (Derived)
+          </h2>
+          <ToastShowcase />
         </section>
 
         {/* Motion */}
