@@ -3,6 +3,8 @@
 ## Purpose
 The Cardis design system provides a single source of truth for colors, typography, spacing, radii, shadows, borders, layout dimensions, icons, and UI primitives used across the Cardis web application. Every token is extracted directly from the Paper design file (`Sincere unicorn` → `Screen 01 - Edit card - Information`, `1440 × 720`).
 
+For authoring card templates, color roles, shapes, multi-slot artwork, and palettes (which are separate from app UI tokens), see [TEMPLATE_AUTHORING.md](file:///c:/Users/User/Documents/Cardis/TEMPLATE_AUTHORING.md).
+
 ---
 
 ## Token Naming Convention
