@@ -185,23 +185,31 @@ export function ComponentShowcase() {
             </h3>
             <div className="flex flex-col gap-4">
               <Tabs defaultValue="information">
-                <TabsList variant="pills">
-                  <TabsTrigger value="information">
-                    <AddressBook size={16} weight="bold" />
-                    Information
-                  </TabsTrigger>
-                  <TabsTrigger value="colors">
-                    <PaintBrush size={16} weight="bold" />
-                    Colors
-                  </TabsTrigger>
-                  <TabsTrigger value="upload">
-                    <ImageIcon size={16} weight="bold" />
-                    Upload
-                  </TabsTrigger>
-                  <TabsTrigger value="qr">
-                    <QrCode size={16} weight="bold" />
-                    QR code
-                  </TabsTrigger>
+                <TabsList
+                  variant="pills"
+                  collapseInactive
+                  data-testid="ds-panel-tabs"
+                >
+                  <TabsTrigger
+                    value="information"
+                    icon={<AddressBook size={16} weight="bold" />}
+                    label="Information"
+                  />
+                  <TabsTrigger
+                    value="colors"
+                    icon={<PaintBrush size={16} weight="bold" />}
+                    label="Colors"
+                  />
+                  <TabsTrigger
+                    value="upload"
+                    icon={<ImageIcon size={16} weight="bold" />}
+                    label="Upload"
+                  />
+                  <TabsTrigger
+                    value="qr"
+                    icon={<QrCode size={16} weight="bold" />}
+                    label="QR code"
+                  />
                 </TabsList>
               </Tabs>
 

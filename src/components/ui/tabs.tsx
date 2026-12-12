@@ -1,24 +1,61 @@
 "use client";
 
+import * as React from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+type TabValue = TabsPrimitive.Root.Props["value"];
+type TabsVariant = VariantProps<typeof tabsListVariants>["variant"];
+
+const TabsValueContext = React.createContext<TabValue>(undefined);
+
+const TabsListContext = React.createContext<{
+  variant: TabsVariant;
+  collapseInactive: boolean;
+}>({
+  variant: "pills",
+  collapseInactive: false,
+});
 
 function Tabs({
   className,
   orientation = "horizontal",
+  value,
+  defaultValue,
+  onValueChange,
   ...props
 }: TabsPrimitive.Root.Props) {
+  const [uncontrolledValue, setUncontrolledValue] =
+    React.useState<TabValue>(defaultValue);
+  const activeValue = value !== undefined ? value : uncontrolledValue;
+
+  const handleValueChange: NonNullable<TabsPrimitive.Root.Props["onValueChange"]> = (
+    nextValue,
+    eventDetails
+  ) => {
+    if (value === undefined) {
+      setUncontrolledValue(nextValue);
+    }
+    onValueChange?.(nextValue, eventDetails);
+  };
+
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      className={cn(
-        "group/tabs flex gap-4 data-horizontal:flex-col",
-        className
-      )}
-      {...props}
-    />
+    <TabsValueContext.Provider value={activeValue}>
+      <TabsPrimitive.Root
+        data-slot="tabs"
+        data-orientation={orientation}
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={handleValueChange}
+        className={cn(
+          "group/tabs flex gap-4 data-horizontal:flex-col",
+          className
+        )}
+        {...props}
+      />
+    </TabsValueContext.Provider>
   );
 }
 
@@ -40,19 +77,77 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "pills",
+  collapseInactive = false,
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
+}: TabsPrimitive.List.Props &
+  VariantProps<typeof tabsListVariants> & {
+    collapseInactive?: boolean;
+  }) {
   return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
-      data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
-      {...props}
-    />
+    <TabsListContext.Provider
+      value={{
+        variant,
+        collapseInactive: Boolean(collapseInactive && variant === "pills"),
+      }}
+    >
+      <TabsPrimitive.List
+        data-slot="tabs-list"
+        data-variant={variant}
+        data-collapse-inactive={
+          collapseInactive && variant === "pills" ? "true" : undefined
+        }
+        className={cn(tabsListVariants({ variant }), className)}
+        {...props}
+      />
+    </TabsListContext.Provider>
   );
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+export interface TabsTriggerProps extends TabsPrimitive.Tab.Props {
+  icon?: React.ReactNode;
+  label?: string;
+}
+
+function TabsTrigger({
+  className,
+  icon,
+  label,
+  children,
+  ...props
+}: TabsTriggerProps) {
+  const activeValue = React.useContext(TabsValueContext);
+  const listContext = React.useContext(TabsListContext);
+
+  if (listContext.collapseInactive && label !== undefined) {
+    const isSelected = activeValue === props.value;
+
+    const tabElement = (
+      <TabsPrimitive.Tab
+        data-slot="tabs-trigger"
+        data-collapsed={isSelected ? "false" : "true"}
+        aria-label={isSelected ? undefined : label}
+        className={cn(
+          "relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+          isSelected
+            ? "h-8 gap-1 rounded-pill bg-surface-muted px-4 py-1.5 text-[13px] leading-5 tracking-[-0.2px] text-text"
+            : "size-8 rounded-pill p-0 text-text-muted hover:text-text",
+          className
+        )}
+        {...props}
+      >
+        {icon}
+        {isSelected ? <span>{label}</span> : null}
+      </TabsPrimitive.Tab>
+    );
+
+    return (
+      <Tooltip disabled={isSelected}>
+        <TooltipTrigger delay={0} render={tabElement} />
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
@@ -63,7 +158,10 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
         className
       )}
       {...props}
-    />
+    >
+      {icon}
+      {label ?? children}
+    </TabsPrimitive.Tab>
   );
 }
 

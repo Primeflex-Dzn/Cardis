@@ -71,26 +71,32 @@ export function EditorShell() {
                 defaultValue="information"
                 className="flex min-h-0 flex-1 flex-col gap-4"
               >
-                <div className="w-full shrink-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <TabsList variant="pills">
-                    <TabsTrigger value="information">
-                      <AddressBook size={16} weight="bold" aria-hidden="true" />
-                      <span>Information</span>
-                    </TabsTrigger>
-                    <TabsTrigger value="colors">
-                      <PaintBrush size={16} weight="bold" aria-hidden="true" />
-                      <span>Colors</span>
-                    </TabsTrigger>
-                    <TabsTrigger value="upload">
-                      <ImageIcon size={16} weight="bold" aria-hidden="true" />
-                      <span>Upload</span>
-                    </TabsTrigger>
-                    <TabsTrigger value="qr">
-                      <QrCode size={16} weight="bold" aria-hidden="true" />
-                      <span>QR code</span>
-                    </TabsTrigger>
-                  </TabsList>
-                </div>
+                <TabsList
+                  variant="pills"
+                  collapseInactive
+                  data-testid="editor-panel-tabs"
+                >
+                  <TabsTrigger
+                    value="information"
+                    icon={<AddressBook size={16} weight="bold" aria-hidden="true" />}
+                    label="Information"
+                  />
+                  <TabsTrigger
+                    value="colors"
+                    icon={<PaintBrush size={16} weight="bold" aria-hidden="true" />}
+                    label="Colors"
+                  />
+                  <TabsTrigger
+                    value="upload"
+                    icon={<ImageIcon size={16} weight="bold" aria-hidden="true" />}
+                    label="Upload"
+                  />
+                  <TabsTrigger
+                    value="qr"
+                    icon={<QrCode size={16} weight="bold" aria-hidden="true" />}
+                    label="QR code"
+                  />
+                </TabsList>
 
                 <TabsContent
                   value="information"
