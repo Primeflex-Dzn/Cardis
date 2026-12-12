@@ -70,10 +70,27 @@ pnpm check:ui-hardcoded
 When syncing layout values from Paper, always inspect the flex properties in the Paper JSX (`justifyContent`, `alignItems`, `flexDirection`, and `margin: auto`) **before** treating a large numeric `gap` as fixed spacing. Paper frequently serializes auto-distributed spacing (`space-between`) as resolved pixel numbers (`gap: 50`, `gap: 480`, etc.) based on the artboard's current size. Where Paper uses `space-between` (or `margin: auto`), record the layout behavior (`"space-between"`), **not** the resolved pixel number as a spacing token.
 
 ### Layout behaviors
-- **Preview panel (`Frame 1171277360`):** `flex-direction: column` with `justify-content: space-between` (vertical; Paper reports a resolved `gap: 50` at 720px height).
+- **Preview panel (`Frame 1171277360`):** `flex-direction: column` with `justify-content: space-between` (vertical: top row, card preview, and `Change card` button; Paper includes an extra info note below and reports a resolved `gap: 50` at 720px height).
 - **Preview top row (`Frame`, `Front | Back` on left, `Download` on right):** `flex-direction: row` with `justify-content: space-between` (horizontal; Paper reports a resolved `gap: 480` at 720px width).
 - **Edit panel (`Frame 1171277359`):** `flex-direction: column` with `justify-content: space-between` and `40px` (`space-10`) minimum gap between the form stack and footer button.
 - **Sidebar (`Frame 1171277221`):** `flex-direction: column` with `justify-content: space-between` (nav links pinned top, user profile pinned bottom).
 - **Workspace top bar (`Frame 1171277366`):** `flex-direction: row` with `justify-content: space-between` (card title/edit button left, `Get pro` + `What's new?` right).
 - **Edit panel header (`Frame 1171277368`):** `flex-direction: row` with `justify-content: space-between` (`Edit card` title left, help icon right).
 - **Toggleable field `Label` rows (`Website`, `Phone Number`, `Email address`):** `flex-direction: row` with `justify-content: space-between` (label left, `Switch` right).
+
+---
+
+## Differences from Paper (decisions)
+
+When Paper is updated to match, remove the row. Do not revert a decision to Paper's older value during a sync without asking.
+
+| Area | Paper | App | Why |
+| --- | --- | --- | --- |
+| Sidebar width (`--sidebar-width`) | `240px` (`Sidebar` frame `240×704`) | `220px` (marked `derived` in `tokens.ts`) | Gives the preview workspace additional horizontal space while keeping the edit panel at `400px` and gaps unchanged. |
+| Panel tab labels (`Information`, `Colors`, `Upload`, `QR code`) | `14px` / `20px` / `500` (`ui-md`) | `13px` / `20px` / `500` (`ui-sm-medium`) on `TabsList` `pills` variant | Matches secondary segmented/nav typography and lets the 4-tab bar fit cleanly inside the edit panel. |
+| Card size info note | Shows `Info` icon + `"Card size measures accurately to industry standard (2.12in by 3.16in)"` below `Change card` | Removed from preview panel (`Info` icon also removed from `/design-system` Icons inventory) | Paper's dimensions were inaccurate for a horizontal `3.5in × 2in` card and the note added visual clutter below `Change card`. |
+| Initial active card side | `Back` segmented tab styled active while preview renders Front card SVG | Opens on `Front` (`activeSide: "front"`) on fresh load and dev reset; switches to `Back` on back-field focus | Ensures the selected segmented tab matches the displayed card side and starts users on the front cover. |
+| `Address` field in Information tab | Only 5 fields shown (`Full Name` through `Email address`) | Includes all 6 `moverr-01` text fields (`Address` added); form scrolls internally with a thin scrollbar inside the panel padding | Keeps form fields complete for the `moverr-01` template without changing panel height or shrinking `368px` input widths. |
+| Four text layers still using `Inter` in Paper | Sidebar profile name (`Agoro Oluwasegun`), profile email (`agorooluwasegun59...`), `"Full Name"` label, `"Save and continue"` text report `Inter` | All app UI text renders in `Geist` (`--font-geist-sans`) | Enforces one consistent UI font family across the entire application shell. |
+| Dev-only reset control | None | Renders `"Dev: reset card"` when `process.env.NODE_ENV === "development"` | Lets developers clear `localStorage` overrides and reset card state during local testing without affecting production builds. |
+| Character limits and text fitting rules | None (unbounded text on artboard) | Enforces `maxLength` in inputs & store (`30` name/title, `40` website/email, `20` phone, `60` address); wraps `nameBlock` to max 2 lines shrinking to `minFontSize` (`16px` name, `12px` title) before `…`; shrinks contact lines to `10px` with single-line `…` at `400px` | Prevents long user text from overlapping `logoMark`, `bottomRow`, or the QR code on the card. |
