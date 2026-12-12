@@ -28,6 +28,7 @@ import {
   iconInventory,
   iconTokens,
   layoutTokens,
+  motionTokens,
   radiusTokens,
   shadowTokens,
   spacingTokens,
@@ -36,6 +37,7 @@ import {
   type TokenStatus,
 } from "@/design-system/tokens";
 import { ComponentShowcase } from "./ComponentShowcase";
+import { MotionShowcase } from "./MotionShowcase";
 
 function StatusTag({ status }: { status: TokenStatus }) {
   return (
@@ -395,6 +397,14 @@ export default function DesignSystemPage() {
             Components (Variants &amp; States)
           </h2>
           <ComponentShowcase />
+        </section>
+
+        {/* Motion */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            Motion ({motionTokens.length} CSS tokens + 3 spring presets)
+          </h2>
+          <MotionShowcase />
         </section>
       </div>
     </main>

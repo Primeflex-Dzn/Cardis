@@ -17,6 +17,8 @@ import { EditorTopBar } from "@/components/editor/EditorTopBar";
 import { InformationTab } from "@/components/editor/InformationTab";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FlipCard } from "@/components/ui/flip-card";
+import { MagneticCard } from "@/components/ui/magnetic-card";
 import { Panel } from "@/components/ui/panel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDesignStore } from "@/store/design-store";
@@ -191,14 +193,35 @@ export function EditorShell() {
             </div>
 
             <div
+              data-testid="editor-card-stage"
               className="w-full"
               style={{ maxWidth: template.size.width }}
             >
-              <ScaledCard
-                template={template}
-                design={design}
-                side={activeSide}
-              />
+              <MagneticCard
+                data-testid="editor-magnetic-card"
+                restShadow="none"
+              >
+                <FlipCard
+                  data-testid="editor-flip-card"
+                  side={activeSide}
+                  shadow="none"
+                  elevateOnFlip
+                  front={
+                    <ScaledCard
+                      template={template}
+                      design={design}
+                      side="front"
+                    />
+                  }
+                  back={
+                    <ScaledCard
+                      template={template}
+                      design={design}
+                      side="back"
+                    />
+                  }
+                />
+              </MagneticCard>
             </div>
 
             <Button

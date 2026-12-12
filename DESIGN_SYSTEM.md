@@ -98,3 +98,38 @@ When Paper is updated to match, remove the row. Do not revert a decision to Pape
 | Edit panel scrollbar strip & `362px` content width | Content width is `368px` (`400px` minus `16px` left & right padding) with no scrollbar | Reserves a permanent `6px` scrollbar strip (`--edit-panel-scrollbar-width`) outside the `16px` right padding beside the form only, giving `362px` inputs (`--edit-panel-content-width`); header, tabs, and Save button share the inputs' right edge | Prevents layout shift when scrolling while keeping `16px` breathing room between inputs and the scrollbar strip. |
 | Back `nameBlock` width & text alignment | `143px` wide with left-aligned `fullName` and `title` | `200px` wide (anchored top-right `x: 32, y: 32`, right edge `x: 563`) with right-aligned text | Lets realistic 30-character names and titles fit cleanly in 2 lines without premature ellipsis while staying clear of `logoMark`. |
 | Switch OFF state | Only ON switches are designed (`Website`, `Phone Number`, `Email address`) | OFF state uses `surface-disabled` track and mirrors the ON `--switch-thumb-gap` (`1px`) on the left edge | Provides an accessible unchecked state with symmetric thumb inset matching Paper's ON geometry. |
+
+---
+
+## Motion
+
+All interactive motion tokens, component prop defaults, reduced-motion hooks, and dev time-scaling live in [motion.ts](file:///c:/Users/User/Documents/Cardis/src/design-system/motion.ts), with matching CSS variables in [tokens.ts](file:///c:/Users/User/Documents/Cardis/src/design-system/tokens.ts) (`status: "derived"`) and [globals.css](file:///c:/Users/User/Documents/Cardis/src/app/globals.css).
+
+### Tokens (`status: "derived"`)
+- **Durations:** `fast` (`150ms` / `--motion-duration-fast`), `base` (`250ms` / `--motion-duration-base`), `slow` (`450ms` / `--motion-duration-slow`).
+- **Easings:** `standard` (`cubic-bezier(0.2, 0, 0, 1)` / `--motion-ease-standard`), `soft` (`cubic-bezier(0.16, 1, 0.3, 1)` / `--motion-ease-soft`).
+- **Springs:**
+  - `snappy` (`stiffness: 500`, `damping: 38`, `mass: 1`) — sliding selected-tab fills, tab width layout transitions, and icon expand/collapse.
+  - `smooth` (`stiffness: 260`, `damping: 28`, `mass: 1`) — `FlipCard` front/back 3D rotation.
+  - `soft` (`stiffness: 140`, `damping: 20`, `mass: 1`) — `MagneticCard` pointer tilt, pull, scale, and shadow tracking.
+
+### Which Component to Use When
+- **`FlipCard` ([flip-card.tsx](file:///c:/Users/User/Documents/Cardis/src/components/ui/flip-card.tsx)):** Two-sided surfaces (`front` and `back` props) that flip 180° around the vertical axis with continuous non-rotating shadow underneath and `aria-hidden` + `inert` accessibility management on the hidden face.
+- **`MagneticCard` ([magnetic-card.tsx](file:///c:/Users/User/Documents/Cardis/src/components/ui/magnetic-card.tsx)):** Pointer-responsive 3D tilt, pull (`6px`), subtle scale (`1.02`), dynamic shadow, and optional clipped radial sheen (`sheen`). Defaults keep `restShadow="none"` when composed around a Paper-flat card preview, or `restShadow="elevated"` on standalone showcase cards.
+- **`Tabs` ([tabs.tsx](file:///c:/Users/User/Documents/Cardis/src/components/ui/tabs.tsx)):** Both `pills` and `segmented` variants animate their active fill with `LayoutGroup` + `layoutId` and never require manual motion wiring.
+
+### Motion Rules
+1. **Transform and opacity only** (unless a `layout` / `layoutId` FLIP animation is needed, such as `pills` tabs changing width).
+2. **All timings come from [motion.ts](file:///c:/Users/User/Documents/Cardis/src/design-system/motion.ts)** — never hardcode durations, easings, or spring stiffness/damping inside UI components.
+3. **No motion on first render:** components mount directly in their initial state (`initial={false}`).
+4. **Always respect reduced motion and no-hover:** use `usePrefersReducedMotion()` and `useIsNoHover()`. Under reduced motion, tilt and sheen disable completely, `FlipCard` switches to a `fast` (`150ms`) opacity crossfade, and tab indicators jump without sliding. Under `(hover: none)`, `MagneticCard` disables pointer transforms.
+5. **Wrappers only — never `CardRenderer`:** motion, 3D perspective, sheen, and hover tracking live strictly inside wrapper primitives (`FlipCard`, `MagneticCard`), keeping [CardRenderer.tsx](file:///c:/Users/User/Documents/Cardis/src/components/card/CardRenderer.tsx) pure for export and thumbnails.
+6. **Interruptible:** springs and `animate(motionValue, ...)` transitions retarget cleanly from the current position and velocity on rapid clicks or pointer exits.
+
+### Reviewing Motion with `?motion=slow`
+In development (`process.env.NODE_ENV === "development"`), append `?motion=slow` to any route URL (for example `/editor?motion=slow` or `/design-system?motion=slow`). `useMotionTimeScale()` scales durations by `5x` and slows springs in `scaleSpring()` (`stiffness / 25`, `damping / 5`) so every frame can be inspected. In production builds, the switch is compiled/guarded to a `1x` no-op.
+
+### Recipes
+- **Adding a new tab group:** Use `<Tabs><TabsList variant="pills" | "segmented"><TabsTrigger ... /></TabsList></Tabs>` from [tabs.tsx](file:///c:/Users/User/Documents/Cardis/src/components/ui/tabs.tsx). Each `Tabs` instance generates a unique React `useId()` scope for `LayoutGroup` and `layoutId`, so multiple tab bars on one page never share indicators.
+- **Adding a new flipping card:** Wrap `<FlipCard side={side} front={...} back={...} />` directly (or inside `<MagneticCard>`) so both faces remain mounted with no `overflow: hidden` between the `preserve-3d` rotator and its faces; keep corner-radius clipping on each face (`radiusClassName`).
+
