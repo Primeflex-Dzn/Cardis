@@ -1,0 +1,204 @@
+import { create } from "zustand";
+import { clearDesign, loadDesign, saveDesign } from "@/lib/design-storage";
+import type { CardDesign } from "@/lib/template-schema";
+import {
+  DEFAULT_TEMPLATE_ID,
+  findTemplateLayer,
+  getTemplate,
+} from "@/templates";
+
+export type CardSide = "front" | "back";
+export type SaveStatus = "idle" | "saving" | "saved";
+
+export interface DesignStore {
+  templateId: string;
+  design: CardDesign;
+  activeSide: CardSide;
+  saveStatus: SaveStatus;
+  setText: (layerId: string, value: string) => void;
+  resetText: (layerId: string) => void;
+  setVisibility: (layerId: string, visible: boolean) => void;
+  setActiveSide: (side: CardSide) => void;
+  hydrate: () => Promise<void>;
+  resetDesign: () => Promise<void>;
+}
+
+const AUTOSAVE_DELAY_MS = 400;
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let saveSequence = 0;
+let hasLocalMutation = false;
+
+function createEmptyDesign(templateId: string): CardDesign {
+  return {
+    templateId,
+    text: {},
+    colors: {},
+    visibility: {},
+    assets: {},
+  };
+}
+
+function normalizeLoadedDesign(
+  templateId: string,
+  loaded: CardDesign
+): CardDesign {
+  const template = getTemplate(templateId);
+  if (!template) {
+    return loaded;
+  }
+
+  const nextText: Record<string, string> = {};
+  for (const [layerId, value] of Object.entries(loaded.text)) {
+    const layer = findTemplateLayer(template, layerId);
+    if (!layer || layer.type !== "text" || value !== layer.content) {
+      nextText[layerId] = value;
+    }
+  }
+
+  const nextVisibility: Partial<Record<string, boolean>> = {};
+  for (const [layerId, visible] of Object.entries(loaded.visibility)) {
+    if (visible === undefined) continue;
+    const layer = findTemplateLayer(template, layerId);
+    if (!layer || visible !== layer.visible) {
+      nextVisibility[layerId] = visible;
+    }
+  }
+
+  return {
+    ...loaded,
+    text: nextText,
+    visibility: nextVisibility,
+  };
+}
+
+function scheduleAutosave(
+  getState: () => DesignStore,
+  setState: (partial: Partial<DesignStore>) => void
+): void {
+  if (saveTimer !== null) {
+    clearTimeout(saveTimer);
+  }
+
+  saveSequence += 1;
+  const currentSequence = saveSequence;
+  setState({ saveStatus: "saving" });
+
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    const designSnapshot = getState().design;
+    void saveDesign(designSnapshot).then(() => {
+      if (saveSequence === currentSequence) {
+        setState({ saveStatus: "saved" });
+      }
+    });
+  }, AUTOSAVE_DELAY_MS);
+}
+
+export const useDesignStore = create<DesignStore>((set, get) => ({
+  templateId: DEFAULT_TEMPLATE_ID,
+  design: createEmptyDesign(DEFAULT_TEMPLATE_ID),
+  activeSide: "back",
+  saveStatus: "idle",
+
+  setText: (layerId, value) => {
+    hasLocalMutation = true;
+    const { templateId, design } = get();
+    const template = getTemplate(templateId);
+    const layer = template ? findTemplateLayer(template, layerId) : undefined;
+    const nextText = { ...design.text };
+
+    if (layer?.type === "text" && value === layer.content) {
+      delete nextText[layerId];
+    } else {
+      nextText[layerId] = value;
+    }
+
+    set({
+      design: {
+        ...design,
+        text: nextText,
+      },
+    });
+    scheduleAutosave(get, set);
+  },
+
+  resetText: (layerId) => {
+    hasLocalMutation = true;
+    const { design } = get();
+    if (!(layerId in design.text)) {
+      return;
+    }
+
+    const nextText = { ...design.text };
+    delete nextText[layerId];
+
+    set({
+      design: {
+        ...design,
+        text: nextText,
+      },
+    });
+    scheduleAutosave(get, set);
+  },
+
+  setVisibility: (layerId, visible) => {
+    hasLocalMutation = true;
+    const { templateId, design } = get();
+    const template = getTemplate(templateId);
+    const layer = template ? findTemplateLayer(template, layerId) : undefined;
+    const nextVisibility = { ...design.visibility };
+
+    if (layer && visible === layer.visible) {
+      delete nextVisibility[layerId];
+    } else {
+      nextVisibility[layerId] = visible;
+    }
+
+    set({
+      design: {
+        ...design,
+        visibility: nextVisibility,
+      },
+    });
+    scheduleAutosave(get, set);
+  },
+
+  setActiveSide: (side) => {
+    if (get().activeSide !== side) {
+      set({ activeSide: side });
+    }
+  },
+
+  hydrate: async () => {
+    const mutationFlagBeforeLoad = hasLocalMutation;
+    const templateId = get().templateId;
+    const loaded = await loadDesign(templateId);
+
+    if (!loaded || hasLocalMutation !== mutationFlagBeforeLoad || hasLocalMutation) {
+      return;
+    }
+
+    set({
+      design: normalizeLoadedDesign(templateId, loaded),
+      saveStatus: "idle",
+    });
+  },
+
+  resetDesign: async () => {
+    hasLocalMutation = true;
+    if (saveTimer !== null) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    saveSequence += 1;
+
+    const templateId = get().templateId;
+    set({
+      design: createEmptyDesign(templateId),
+      saveStatus: "idle",
+    });
+
+    await clearDesign(templateId);
+  },
+}));
