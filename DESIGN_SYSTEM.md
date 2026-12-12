@@ -1,0 +1,54 @@
+# Cardis Design System
+
+## Purpose
+The Cardis design system provides a single source of truth for colors, typography, spacing, radii, shadows, borders, layout dimensions, icons, and UI primitives used across the Cardis web application. Every token is extracted directly from the Paper design file (`Sincere unicorn` → `Screen 01 - Edit card - Information`, `1440 × 720`).
+
+---
+
+## Token Naming Convention
+All tokens are named by **semantic role**, never by visual appearance or raw value:
+- **Use:** `canvas`, `surface`, `surface-subtle`, `surface-muted`, `secondary`, `surface-disabled`, `border`, `border-subtle`, `text`, `text-muted`, `primary`, `primary-foreground`, `brand-accent`, `brand-accent-soft`, `brand-accent-foreground`, `avatar-bg`, `danger`.
+- **Do not use:** `pink`, `magenta`, `light-gray`, `off-white`, `dark-gray`.
+
+---
+
+## Adding or Changing a Token
+1. **Update Paper first:** Make the visual change in the Paper source artboard.
+2. **Update [tokens.ts](file:///c:/Users/User/Documents/Cardis/src/design-system/tokens.ts):** Add or update the token entry with its `name`, `cssVar`, `value`, `role`, and `source` (Paper frame/layer name).
+3. **Update [globals.css](file:///c:/Users/User/Documents/Cardis/src/app/globals.css):** Sync the `:root` / `@theme` CSS variable and `@theme inline` Tailwind mapping so utilities like `bg-surface`, `text-text-muted`, `text-muted`, `bg-brand-accent`, and `rounded-lg` stay in sync.
+4. **Verify parity:** Run:
+   ```bash
+   pnpm check:tokens
+   ```
+   The script fails with a non-zero exit code if any token in `src/design-system/tokens.ts` is missing or differs in `src/app/globals.css`.
+
+---
+
+## How Components Consume Tokens
+- **Tailwind theme utilities:** UI components in `src/components/ui/` and app routes consume tokens via Tailwind v4 utilities (`bg-surface`, `bg-surface-muted`, `text-text`, `text-text-muted`, `border-border`, `shadow-input`, `rounded-xl`, etc.) and semantic shadcn variables (`bg-primary`, `text-primary-foreground`, `bg-secondary`, `ring-ring`).
+- **Component variants:** Variations (such as `Button` `primary` / `secondary` / `accent` / `ghost` / `dropdown` or `TabsList` `pills` / `segmented`) live inside the primitive components via `cva`, not as ad-hoc inline overrides.
+
+---
+
+## Icon Rule (Phosphor Only)
+All app UI icons MUST come from `@phosphor-icons/react`:
+- **Client components (`"use client"`):** Import named icons directly from `"@phosphor-icons/react"`.
+- **Server components:** Import named icons directly from `"@phosphor-icons/react/dist/ssr"`.
+- **No wrapper component:** Render the Phosphor icon directly with explicit token sizes (`14` for `icon-sm`, `16` for `icon-md`) and weight (`bold` by default, `regular` / `fill` where specified in `tokens.ts`).
+- `lucide-react` must not be used anywhere in the codebase.
+
+---
+
+## No Hardcoded Colors or One-Off Sizes Rule
+App UI code (`src/app/`, `src/components/ui/`, and future editor/navigation/gallery components) must **never** contain raw hex color literals (`#...`) or ad-hoc pixel values outside the design system tokens.
+
+**Exemptions:**
+- `src/design-system/` (token registry definitions)
+- `src/templates/` and `src/components/card/` (business card template data and renderer, which store template-specific colors, fonts, and print-scale dimensions)
+- `src/app/globals.css` (CSS variable declarations)
+- `public/` (static vector artwork assets)
+
+Verify compliance at any time with:
+```bash
+pnpm check:ui-hardcoded
+```

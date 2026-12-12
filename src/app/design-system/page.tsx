@@ -1,0 +1,350 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import {
+  AddressBook,
+  ArrowLeft,
+  ArrowsCounterClockwise,
+  CaretDown,
+  CloudSlash,
+  CreditCard,
+  Fire,
+  Image as ImageIcon,
+  Info,
+  Lightning,
+  PaintBrush,
+  PenNib,
+  PencilSimpleLine,
+  Plus,
+  QrCode,
+  Question,
+  SketchLogo,
+  Stack,
+} from "@phosphor-icons/react/dist/ssr";
+import { Panel } from "@/components/ui/panel";
+import {
+  borderTokens,
+  colorTokens,
+  iconDefaultWeight,
+  iconInventory,
+  iconTokens,
+  layoutTokens,
+  radiusTokens,
+  shadowTokens,
+  spacingTokens,
+  typographyTokens,
+  type IconInventoryItem,
+} from "@/design-system/tokens";
+import { ComponentShowcase } from "./ComponentShowcase";
+
+function renderServerPhosphorIcon(item: IconInventoryItem): ReactNode {
+  const size = item.sizeToken === "icon-sm" ? 14 : 16;
+  const weight = item.weight;
+
+  switch (item.phosphorName) {
+    case "Plus":
+      return <Plus size={size} weight={weight} />;
+    case "Lightning":
+      return <Lightning size={size} weight={weight} />;
+    case "Stack":
+      return <Stack size={size} weight={weight} />;
+    case "CreditCard":
+      return <CreditCard size={size} weight={weight} />;
+    case "PencilSimpleLine":
+      return <PencilSimpleLine size={size} weight={weight} />;
+    case "SketchLogo":
+      return <SketchLogo size={size} weight={weight} />;
+    case "Fire":
+      return <Fire size={size} weight={weight} />;
+    case "PenNib":
+      return <PenNib size={size} weight={weight} />;
+    case "Question":
+      return <Question size={size} weight={weight} />;
+    case "AddressBook":
+      return <AddressBook size={size} weight={weight} />;
+    case "PaintBrush":
+      return <PaintBrush size={size} weight={weight} />;
+    case "Image":
+      return <ImageIcon size={size} weight={weight} />;
+    case "QrCode":
+      return <QrCode size={size} weight={weight} />;
+    case "CloudSlash":
+      return <CloudSlash size={size} weight={weight} />;
+    case "CaretDown":
+      return <CaretDown size={size} weight={weight} />;
+    case "ArrowsCounterClockwise":
+      return <ArrowsCounterClockwise size={size} weight={weight} />;
+    case "Info":
+      return <Info size={size} weight={weight} />;
+    default:
+      return null;
+  }
+}
+
+export default function DesignSystemPage() {
+  return (
+    <main className="min-h-screen bg-canvas px-6 py-8 text-text">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10">
+        <header className="flex items-center justify-between border-b border-border pb-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl leading-7 font-semibold tracking-[-0.2px] text-text">
+              Cardis Design System
+            </h1>
+            <p className="text-xs leading-4 tracking-[-0.2px] text-text-muted">
+              Extracted from Paper (&ldquo;Screen 01 - Edit card -
+              Information&rdquo;, 1440 × 720) via src/design-system/tokens.ts
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-surface px-3 text-[13px] leading-5 font-medium tracking-[-0.2px] text-text border border-border hover:bg-surface-muted transition-colors"
+          >
+            <ArrowLeft size={14} weight="bold" />
+            Back to Home
+          </Link>
+        </header>
+
+        {/* Colors */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            Colors ({colorTokens.length} tokens)
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {colorTokens.map((token) => (
+              <Panel
+                key={token.name}
+                variant="surface"
+                className="flex items-start gap-3 border border-border"
+              >
+                <div
+                  className="size-10 shrink-0 rounded-md border border-border"
+                  style={{ backgroundColor: `var(${token.cssVar})` }}
+                />
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] leading-5 font-medium tracking-[-0.2px] text-text">
+                      {token.name}
+                    </span>
+                    <code className="font-mono text-xs text-text-muted">
+                      {token.value}
+                    </code>
+                  </div>
+                  <code className="font-mono text-[11px] text-text-muted">
+                    {token.cssVar}
+                  </code>
+                  <p className="text-xs leading-4 text-text-muted">
+                    {token.role}
+                  </p>
+                  <p className="text-[11px] leading-4 text-text-muted">
+                    Source: {token.source}
+                  </p>
+                </div>
+              </Panel>
+            ))}
+          </div>
+        </section>
+
+        {/* Typography */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            Typography (UI Font: Inter)
+          </h2>
+          <Panel variant="surface" className="flex flex-col divide-y divide-border border border-border p-0">
+            {typographyTokens.map((t) => (
+              <div
+                key={t.name}
+                className="flex flex-col gap-1 px-4 py-3 lg:flex-row lg:items-center lg:justify-between"
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span
+                    style={{
+                      fontSize: t.fontSize,
+                      fontWeight: t.fontWeight,
+                      lineHeight: t.lineHeight,
+                      letterSpacing: t.letterSpacing,
+                    }}
+                    className="text-text"
+                  >
+                    {t.name} — The quick brown fox jumps over the lazy dog
+                  </span>
+                  <span className="text-xs leading-4 text-text-muted">
+                    {t.role} · Source: {t.source}
+                  </span>
+                </div>
+                <code className="shrink-0 font-mono text-xs text-text-muted">
+                  {t.fontFamily} {t.fontSize}/{t.lineHeight} · w{t.fontWeight} ·{" "}
+                  {t.letterSpacing}
+                </code>
+              </div>
+            ))}
+          </Panel>
+        </section>
+
+        {/* Spacing */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            Spacing Scale (2px / 4px increments)
+          </h2>
+          <Panel variant="surface" className="flex flex-col gap-2.5 border border-border">
+            {spacingTokens.map((s) => (
+              <div key={s.name} className="grid grid-cols-12 items-center gap-3">
+                <code className="col-span-2 font-mono text-xs text-text">
+                  {s.name}
+                </code>
+                <code className="col-span-1 font-mono text-xs text-text-muted">
+                  {s.value}
+                </code>
+                <div className="col-span-3 flex items-center">
+                  <div
+                    className="h-3 rounded-xs bg-brand-accent"
+                    style={{ width: `var(${s.cssVar})` }}
+                  />
+                </div>
+                <span className="col-span-6 text-xs leading-4 text-text-muted">
+                  {s.role}
+                </span>
+              </div>
+            ))}
+          </Panel>
+        </section>
+
+        {/* Radii, Borders & Shadows */}
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Panel variant="surface" className="flex flex-col gap-4 border border-border">
+            <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+              Radii &amp; Borders
+            </h2>
+            <div className="grid grid-cols-3 gap-3">
+              {radiusTokens.map((r) => (
+                <div
+                  key={r.name}
+                  className="flex flex-col items-center gap-1.5 rounded-md bg-surface-subtle p-3"
+                >
+                  <div
+                    className="size-12 border border-border bg-surface"
+                    style={{ borderRadius: `var(${r.cssVar})` }}
+                  />
+                  <code className="font-mono text-xs text-text">{r.name}</code>
+                  <code className="font-mono text-[11px] text-text-muted">
+                    {r.value}
+                  </code>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-4 border-t border-border pt-3">
+              {borderTokens.map((b) => (
+                <div key={b.name} className="flex items-center gap-2">
+                  <div
+                    className="size-6 rounded-xs border-brand-accent"
+                    style={{ borderWidth: `var(${b.cssVar})`, borderStyle: "solid" }}
+                  />
+                  <div className="flex flex-col">
+                    <code className="font-mono text-xs text-text">{b.name}</code>
+                    <span className="text-[11px] text-text-muted">
+                      {b.value} · {b.role}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel variant="surface" className="flex flex-col gap-4 border border-border">
+            <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+              Shadows &amp; Layout Dimensions
+            </h2>
+            <div className="flex flex-col gap-3">
+              {shadowTokens.map((sh) => (
+                <div
+                  key={sh.name}
+                  className="flex items-center justify-between rounded-md bg-surface-subtle p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="size-10 rounded-md bg-surface"
+                      style={{ boxShadow: `var(${sh.cssVar})` }}
+                    />
+                    <div className="flex flex-col">
+                      <code className="font-mono text-xs text-text">
+                        {sh.name}
+                      </code>
+                      <span className="text-xs text-text-muted">{sh.role}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+              {layoutTokens.map((l) => (
+                <div
+                  key={l.name}
+                  className="flex items-center justify-between text-xs"
+                >
+                  <code className="font-mono text-text">{l.cssVar}</code>
+                  <span className="text-text-muted">{l.role}</span>
+                  <code className="font-mono text-text">{l.value}</code>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        </section>
+
+        {/* Icons */}
+        <section className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+              Icons (Phosphor — {iconInventory.length} icons, default weight:{" "}
+              {iconDefaultWeight})
+            </h2>
+            <div className="flex items-center gap-3">
+              {iconTokens.map((it) => (
+                <code key={it.name} className="font-mono text-xs text-text-muted">
+                  {it.cssVar}: {it.value}
+                </code>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {iconInventory.map((item) => (
+              <Panel
+                key={item.id}
+                variant="surface"
+                className="flex items-center gap-3 border border-border"
+              >
+                <div
+                  className="flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-muted"
+                  style={{ color: `var(--${item.colorToken})` }}
+                >
+                  {renderServerPhosphorIcon(item)}
+                </div>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] leading-5 font-medium tracking-[-0.2px] text-text">
+                      {item.phosphorName}
+                    </span>
+                    <code className="font-mono text-[11px] text-text-muted">
+                      {item.weight} · {item.sizeToken}
+                    </code>
+                  </div>
+                  <p className="truncate text-xs leading-4 text-text-muted">
+                    {item.usage}
+                  </p>
+                  <span className="text-[11px] text-text-muted">
+                    Confidence: {item.confidence}
+                  </span>
+                </div>
+              </Panel>
+            ))}
+          </div>
+        </section>
+
+        {/* Components */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            Components (Variants &amp; States)
+          </h2>
+          <ComponentShowcase />
+        </section>
+      </div>
+    </main>
+  );
+}
