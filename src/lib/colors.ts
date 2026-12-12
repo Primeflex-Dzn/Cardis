@@ -657,6 +657,74 @@ export function getContrastIssues(
   return issues;
 }
 
+export interface ContrastIssueDiff {
+  added: ContrastIssue[];
+  resolvedKeys: string[];
+}
+
+/**
+ * Returns the canonical deduplication key for a contrast issue (`roleId:against`).
+ */
+export function getContrastIssueKey(
+  issue: Pick<ContrastIssue, "roleId" | "against">
+): string {
+  return `${issue.roleId}:${issue.against}`;
+}
+
+function indexContrastIssuesByKey(
+  issues: ContrastIssue[]
+): Map<string, ContrastIssue> {
+  const byKey = new Map<string, ContrastIssue>();
+  for (const issue of issues) {
+    const key = getContrastIssueKey(issue);
+    const existing = byKey.get(key);
+    if (!existing || issue.ratio < existing.ratio) {
+      byKey.set(key, issue);
+    }
+  }
+  return byKey;
+}
+
+/**
+ * Compares previous and next contrast issue sets keyed by `(roleId, against)`,
+ * returning newly introduced issues (`added`) and keys that resolved (`resolvedKeys`).
+ * Persisting issues are neither added nor resolved.
+ */
+export function diffContrastIssues(
+  prevIssues: ContrastIssue[],
+  nextIssues: ContrastIssue[]
+): ContrastIssueDiff {
+  const prevByKey = indexContrastIssuesByKey(prevIssues);
+  const nextByKey = indexContrastIssuesByKey(nextIssues);
+
+  const added: ContrastIssue[] = [];
+  for (const [key, issue] of nextByKey.entries()) {
+    if (!prevByKey.has(key)) {
+      added.push(issue);
+    }
+  }
+
+  const resolvedKeys: string[] = [];
+  for (const key of prevByKey.keys()) {
+    if (!nextByKey.has(key)) {
+      resolvedKeys.push(key);
+    }
+  }
+
+  return { added, resolvedKeys };
+}
+
+/**
+ * Returns only the newly appeared contrast issues when transitioning from
+ * `prevIssues` to `nextIssues`, keyed by `(roleId, against)`.
+ */
+export function getNewContrastIssues(
+  prevIssues: ContrastIssue[],
+  nextIssues: ContrastIssue[]
+): ContrastIssue[] {
+  return diffContrastIssues(prevIssues, nextIssues).added;
+}
+
 /**
  * Resolves all template color roles using the specified template palette.
  */

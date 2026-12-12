@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowCounterClockwise,
   Link as LinkIcon,
@@ -16,14 +16,18 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { toastMotionDefaults } from "@/design-system/motion";
 import {
   DEFAULT_COLOR_SUGGESTIONS,
+  diffContrastIssues,
   getActivePalette,
+  getContrastIssueKey,
   getContrastIssues,
   getRelativeLuminance,
   getRoleDormantUsage,
@@ -240,6 +244,17 @@ export function ColorRoleSection({
     () => formatNotUsedMessage(dormantUsage),
     [dormantUsage]
   );
+  const contrastWarningText = useMemo(
+    () =>
+      contrastNotices
+        .map((notice) =>
+          notice.hasTextLayer
+            ? `Text in this color may be hard to read on ${notice.againstLabel}.`
+            : `This color may be hard to see against ${notice.againstLabel}.`
+        )
+        .join(" "),
+    [contrastNotices]
+  );
 
   const showNotUsedTooltip =
     !isUsed &&
@@ -349,11 +364,28 @@ export function ColorRoleSection({
         {renderSectionLabel()}
 
         <div className="flex items-center gap-1">
+          {contrastNotices.length > 0 ? (
+            <Tooltip onOpenChange={setHeaderTooltipOpen}>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    data-testid={`color-contrast-indicator-${role.id}`}
+                    aria-label={contrastWarningText}
+                    className="inline-flex size-5 cursor-help items-center justify-center rounded-xs text-warning transition-colors duration-[var(--motion-duration-fast)] hover:bg-warning-soft outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
+                  >
+                    <Warning size={14} weight="bold" aria-hidden="true" />
+                  </button>
+                }
+              />
+              <TooltipContent side="top" align="end">
+                {contrastWarningText}
+              </TooltipContent>
+            </Tooltip>
+          ) : null}
+
           {isLinkedRole && roleState === "linked" ? (
-            <Tooltip
-              open={headerTooltipOpen}
-              onOpenChange={setHeaderTooltipOpen}
-            >
+            <Tooltip onOpenChange={setHeaderTooltipOpen}>
               <TooltipTrigger
                 render={
                   <button
@@ -373,10 +405,7 @@ export function ColorRoleSection({
           ) : null}
 
           {isLinkedRole && roleState === "custom" ? (
-            <Tooltip
-              open={headerTooltipOpen}
-              onOpenChange={setHeaderTooltipOpen}
-            >
+            <Tooltip onOpenChange={setHeaderTooltipOpen}>
               <TooltipTrigger
                 render={
                   <button
@@ -400,10 +429,7 @@ export function ColorRoleSection({
           ) : null}
 
           {!isLinkedRole && roleState === "custom" ? (
-            <Tooltip
-              open={headerTooltipOpen}
-              onOpenChange={setHeaderTooltipOpen}
-            >
+            <Tooltip onOpenChange={setHeaderTooltipOpen}>
               <TooltipTrigger
                 render={
                   <button
@@ -562,32 +588,6 @@ export function ColorRoleSection({
           />
         </div>
       </div>
-
-      {contrastNotices.length > 0 ? (
-        <div
-          data-testid={`color-contrast-warnings-${role.id}`}
-          className="flex flex-col gap-1.5"
-        >
-          {contrastNotices.map((notice) => (
-            <div
-              key={`${role.id}-contrast-${notice.against}`}
-              className="flex items-start gap-1.5 rounded-sm border border-warning-border bg-warning-soft px-2.5 py-1.5 text-xs leading-4 tracking-[-0.2px] text-warning"
-            >
-              <Warning
-                size={14}
-                weight="bold"
-                className="mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <span>
-                {notice.hasTextLayer
-                  ? `Text in this color may be hard to read on ${notice.againstLabel}.`
-                  : `This color may be hard to see against ${notice.againstLabel}.`}
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -596,12 +596,20 @@ interface ColorsTabProps {
   template: Template;
 }
 
+function formatRoleContrastMessage(notice: RoleContrastNotice): string {
+  return notice.hasTextLayer
+    ? `Text in this color may be hard to read on ${notice.againstLabel}.`
+    : `This color may be hard to see against ${notice.againstLabel}.`;
+}
+
 export function ColorsTab({ template }: ColorsTabProps) {
   const design = useDesignStore((state) => state.design);
   const setColor = useDesignStore((state) => state.setColor);
   const resetColor = useDesignStore((state) => state.resetColor);
   const applyPalette = useDesignStore((state) => state.applyPalette);
   const setVisibility = useDesignStore((state) => state.setVisibility);
+
+  const [userColorEditSeq, setUserColorEditSeq] = useState(0);
 
   const resolvedColors = useMemo(
     () => resolveColors(template, design),
@@ -624,6 +632,172 @@ export function ColorsTab({ template }: ColorsTabProps) {
     return map;
   }, [template]);
 
+  const baselineIssuesRef = useRef<ContrastIssue[] | null>(null);
+  const lastTemplateIdRef = useRef<string | null>(null);
+  const lastHandledEditSeqRef = useRef(0);
+  const openToastMapRef = useRef<Map<string, string>>(new Map());
+  const latestStateRef = useRef({
+    template,
+    contrastIssues,
+    userColorEditSeq,
+  });
+
+  useEffect(() => {
+    latestStateRef.current = { template, contrastIssues, userColorEditSeq };
+
+    const dismissToastKeys = (keys: Iterable<string>) => {
+      const removedToastIds = new Set<string>();
+      for (const key of keys) {
+        const toastId = openToastMapRef.current.get(key);
+        if (toastId) {
+          openToastMapRef.current.delete(key);
+          removedToastIds.add(toastId);
+        }
+      }
+      for (const toastId of removedToastIds) {
+        const stillReferenced = [...openToastMapRef.current.values()].includes(
+          toastId
+        );
+        if (!stillReferenced) {
+          toast.dismiss(toastId);
+        }
+      }
+    };
+
+    if (lastTemplateIdRef.current !== template.id) {
+      lastTemplateIdRef.current = template.id;
+      lastHandledEditSeqRef.current = userColorEditSeq;
+      baselineIssuesRef.current = contrastIssues;
+      dismissToastKeys([...openToastMapRef.current.keys()]);
+      return;
+    }
+
+    if (userColorEditSeq === lastHandledEditSeqRef.current) {
+      const prevBaseline = baselineIssuesRef.current ?? contrastIssues;
+      const diff = diffContrastIssues(prevBaseline, contrastIssues);
+      if (diff.resolvedKeys.length > 0) {
+        dismissToastKeys(diff.resolvedKeys);
+      }
+      baselineIssuesRef.current = contrastIssues;
+      return;
+    }
+
+    const prevBaseline = baselineIssuesRef.current ?? [];
+    const immediateDiff = diffContrastIssues(prevBaseline, contrastIssues);
+    if (immediateDiff.resolvedKeys.length > 0) {
+      const resolvedSet = new Set(immediateDiff.resolvedKeys);
+      baselineIssuesRef.current = prevBaseline.filter(
+        (issue) => !resolvedSet.has(getContrastIssueKey(issue))
+      );
+      dismissToastKeys(immediateDiff.resolvedKeys);
+    }
+
+    const timer = setTimeout(() => {
+      const latest = latestStateRef.current;
+      const committedBaseline = baselineIssuesRef.current ?? [];
+      const diff = diffContrastIssues(
+        committedBaseline,
+        latest.contrastIssues
+      );
+
+      baselineIssuesRef.current = latest.contrastIssues;
+      lastHandledEditSeqRef.current = latest.userColorEditSeq;
+
+      if (diff.added.length === 0) {
+        return;
+      }
+
+      const issuesByRole = new Map<ColorRoleId, ContrastIssue[]>();
+      for (const issue of diff.added) {
+        const bucket = issuesByRole.get(issue.roleId);
+        if (bucket) {
+          bucket.push(issue);
+        } else {
+          issuesByRole.set(issue.roleId, [issue]);
+        }
+      }
+
+      const orderedRoles = latest.template.colors
+        .map((role) => role.id)
+        .filter((roleId) => issuesByRole.has(roleId));
+
+      const roleToasts = orderedRoles
+        .map((roleId) => {
+          const roleIssues = issuesByRole.get(roleId)!;
+          const notices = summarizeContrastNotices(
+            latest.template,
+            roleIssues,
+            roleId
+          );
+          const primaryNotice = notices[0];
+          if (!primaryNotice) return null;
+          return {
+            roleId,
+            against: primaryNotice.against,
+            issues: roleIssues,
+            description: formatRoleContrastMessage(primaryNotice),
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+
+      const visibleToasts = roleToasts.slice(0, 2);
+      const extraCount = Math.max(0, roleToasts.length - 2);
+
+      visibleToasts.forEach((entry, index) => {
+        const toastId = `contrast:${entry.roleId}:${entry.against}`;
+        const description =
+          index === 1 && extraCount > 0
+            ? `${entry.description} and ${extraCount} more`
+            : entry.description;
+
+        toast.warning({
+          id: toastId,
+          title: "Low contrast",
+          description,
+        });
+
+        for (const issue of entry.issues) {
+          openToastMapRef.current.set(getContrastIssueKey(issue), toastId);
+        }
+        if (index === 1 && extraCount > 0) {
+          for (const extraEntry of roleToasts.slice(2)) {
+            for (const issue of extraEntry.issues) {
+              openToastMapRef.current.set(getContrastIssueKey(issue), toastId);
+            }
+          }
+        }
+      });
+    }, toastMotionDefaults.contrastDebounceMs);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [template, contrastIssues, userColorEditSeq]);
+
+  const handleSetColor = useCallback(
+    (roleId: ColorRoleId, hex: HexColor) => {
+      setUserColorEditSeq((seq) => seq + 1);
+      setColor(roleId, hex);
+    },
+    [setColor]
+  );
+
+  const handleResetColor = useCallback(
+    (roleId: ColorRoleId) => {
+      setUserColorEditSeq((seq) => seq + 1);
+      resetColor(roleId);
+    },
+    [resetColor]
+  );
+
+  const handleApplyPalette = useCallback(
+    (paletteId: string) => {
+      setUserColorEditSeq((seq) => seq + 1);
+      applyPalette(paletteId);
+    },
+    [applyPalette]
+  );
+
   return (
     <div data-testid="colors-tab-form" className="flex flex-col gap-4">
       {template.palettes && template.palettes.length > 0 ? (
@@ -631,7 +805,7 @@ export function ColorsTab({ template }: ColorsTabProps) {
           template={template}
           palettes={template.palettes}
           activePaletteId={activePaletteId}
-          onApplyPalette={applyPalette}
+          onApplyPalette={handleApplyPalette}
         />
       ) : null}
 
@@ -660,8 +834,8 @@ export function ColorsTab({ template }: ColorsTabProps) {
             isUsed={isUsed}
             dormantUsage={dormantUsage}
             contrastNotices={contrastNotices}
-            onSetColor={setColor}
-            onResetColor={resetColor}
+            onSetColor={handleSetColor}
+            onResetColor={handleResetColor}
           />
         );
       })}

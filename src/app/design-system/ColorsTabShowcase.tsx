@@ -133,7 +133,7 @@ export function ColorsTabShowcase() {
           Colors tab showcase using{" "}
           <code className="font-mono text-text">fixture-colors</code>: Paper
           swatch cards alongside derived Palettes, Link/LinkBreak, Reset, Not
-          Used, Contrast Warning, and Invalid Hex states.
+          Used, Contrast Warning header indicator, and Invalid Hex states.
         </p>
         <span className="rounded-xs bg-brand-accent-soft px-1.5 py-0.5 text-[10px] leading-3 font-medium text-brand-accent-foreground">
           Dev only
@@ -276,8 +276,8 @@ export function ColorsTabShowcase() {
         </ShowcaseItem>
 
         <ShowcaseItem
-          title="Contrast warning & Invalid hex (Derived)"
-          description="Non-blocking WCAG 3:1 amber notice below Primary Text card, plus invalid hex error state."
+          title="Contrast header indicator & Invalid hex (Derived)"
+          description="Non-blocking WCAG 3:1 amber Warning icon in header (plus debounced toast in editor), and invalid hex error state."
           testId="ds-colors-warning-and-error"
         >
           <div className="flex flex-col gap-4">

@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   CONTRAST_MIN_RATIO,
   DEFAULT_COLOR_SUGGESTIONS,
+  diffContrastIssues,
   getActivePalette,
   getContrastIssues,
   getContrastRatio,
+  getNewContrastIssues,
   getRoleDormantUsage,
   getRoleState,
   getRoleUsage,
@@ -492,6 +494,85 @@ describe("getRoleDormantUsage", () => {
         side: "front",
         reason: "empty text",
       },
+    ]);
+  });
+});
+
+describe("diffContrastIssues & getNewContrastIssues", () => {
+  it("detects newly appearing issues and suppresses persisting ones", () => {
+    const lowFgDesign: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      colors: { foreground: "#710222" },
+    };
+    const nextLowFgDesign: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      colors: { foreground: "#68021F" },
+    };
+
+    const initialIssues = getContrastIssues(
+      moverr01Template,
+      emptyDesign("moverr-01")
+    );
+    const appearedIssues = getContrastIssues(moverr01Template, lowFgDesign);
+    const persistedIssues = getContrastIssues(
+      moverr01Template,
+      nextLowFgDesign
+    );
+
+    // Issue appearing for the first time
+    const firstDiff = diffContrastIssues(initialIssues, appearedIssues);
+    expect(firstDiff.added).toHaveLength(1);
+    expect(firstDiff.added[0]?.roleId).toBe("foreground");
+    expect(firstDiff.added[0]?.against).toBe("background");
+    expect(firstDiff.resolvedKeys).toEqual([]);
+
+    // Persisting issue across another low-contrast color change must NOT re-trigger
+    const secondDiff = diffContrastIssues(appearedIssues, persistedIssues);
+    expect(secondDiff.added).toEqual([]);
+    expect(secondDiff.resolvedKeys).toEqual([]);
+  });
+
+  it("forgets resolved issues so a later recurrence triggers again", () => {
+    const lowFgDesign: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      colors: { foreground: "#710222" },
+    };
+    const appearedIssues = getContrastIssues(moverr01Template, lowFgDesign);
+    const cleanIssues = getContrastIssues(
+      moverr01Template,
+      emptyDesign("moverr-01")
+    );
+
+    const resolvedDiff = diffContrastIssues(appearedIssues, cleanIssues);
+    expect(resolvedDiff.added).toEqual([]);
+    expect(resolvedDiff.resolvedKeys).toEqual(["foreground:background"]);
+
+    const recurred = getNewContrastIssues(cleanIssues, appearedIssues);
+    expect(recurred).toHaveLength(1);
+    expect(recurred[0]?.roleId).toBe("foreground");
+  });
+
+  it("handles multiple simultaneous issues across different roles and againsts", () => {
+    const cleanIssues = getContrastIssues(
+      fixtureColorsTemplate,
+      emptyDesign(fixtureColorsTemplate.id)
+    );
+    const multiIssueDesign: CardDesign = {
+      ...emptyDesign(fixtureColorsTemplate.id),
+      colors: {
+        foreground: "#1E293B",
+        accentSecondary: "#0F172A",
+      },
+    };
+    const nextIssues = getContrastIssues(fixtureColorsTemplate, multiIssueDesign);
+    const added = getNewContrastIssues(cleanIssues, nextIssues);
+
+    const addedKeys = added.map((i) => `${i.roleId}:${i.against}`).sort();
+    expect(addedKeys).toEqual([
+      "accentSecondary:background",
+      "foreground:background",
+      "foreground:surface",
+      "foregroundMuted:surface",
     ]);
   });
 });
