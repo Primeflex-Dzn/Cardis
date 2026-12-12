@@ -711,8 +711,13 @@ export function ColorsTab({ template }: ColorsTabProps) {
         return;
       }
 
+      const addedKeySet = new Set(diff.added.map(getContrastIssueKey));
+      const addedFullIssues = latest.contrastIssues.filter((issue) =>
+        addedKeySet.has(getContrastIssueKey(issue))
+      );
+
       const issuesByRole = new Map<ColorRoleId, ContrastIssue[]>();
-      for (const issue of diff.added) {
+      for (const issue of addedFullIssues) {
         const bucket = issuesByRole.get(issue.roleId);
         if (bucket) {
           bucket.push(issue);
