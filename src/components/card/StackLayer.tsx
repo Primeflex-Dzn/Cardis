@@ -10,6 +10,7 @@ import type {
 } from "@/lib/template-schema";
 import { ArtworkLayer } from "./ArtworkLayer";
 import { QrLayer } from "./QrLayer";
+import { ShapeLayer } from "./ShapeLayer";
 import { TextLayer } from "./TextLayer";
 
 const FLEX_ALIGN: Record<StackAlign, CSSProperties["alignItems"]> = {
@@ -39,6 +40,8 @@ export function renderChildLayer(layer: Layer, colors: ResolvedColors) {
       return <TextLayer layer={layer} colors={colors} />;
     case "artwork":
       return <ArtworkLayer layer={layer} colors={colors} />;
+    case "shape":
+      return <ShapeLayer layer={layer} colors={colors} />;
     case "qr":
       return <QrLayer layer={layer} colors={colors} />;
     case "stack":

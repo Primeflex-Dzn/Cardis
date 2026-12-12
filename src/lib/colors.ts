@@ -256,8 +256,28 @@ function getDirectLayerRoleIds(layer: Layer): ColorRoleId[] {
   switch (layer.type) {
     case "text":
       return [layer.color];
-    case "artwork":
-      return layer.tint !== undefined ? [layer.tint] : [];
+    case "artwork": {
+      const roles: ColorRoleId[] = [];
+      if (layer.tint !== undefined) {
+        roles.push(layer.tint);
+      }
+      if (layer.tints !== undefined) {
+        for (const roleId of Object.values(layer.tints)) {
+          roles.push(roleId);
+        }
+      }
+      return roles;
+    }
+    case "shape": {
+      const roles: ColorRoleId[] = [];
+      if (layer.fill !== undefined) {
+        roles.push(layer.fill);
+      }
+      if (layer.stroke !== undefined) {
+        roles.push(layer.stroke);
+      }
+      return roles;
+    }
     case "qr":
     case "stack":
       // QR colors are excluded (handled on QR tab); stacks delegate to visible children

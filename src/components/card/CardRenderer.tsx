@@ -11,6 +11,7 @@ import type {
 } from "@/lib/template-schema";
 import { ArtworkLayer } from "./ArtworkLayer";
 import { QrLayer } from "./QrLayer";
+import { ShapeLayer } from "./ShapeLayer";
 import { hasVisibleContent, StackLayer } from "./StackLayer";
 import { TextLayer } from "./TextLayer";
 
@@ -63,6 +64,12 @@ function renderTopLevelLayer(
       return (
         <div key={layer.id} style={posStyle}>
           <ArtworkLayer layer={layer} colors={colors} />
+        </div>
+      );
+    case "shape":
+      return (
+        <div key={layer.id} style={posStyle}>
+          <ShapeLayer layer={layer} colors={colors} />
         </div>
       );
     case "qr":

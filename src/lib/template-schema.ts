@@ -107,9 +107,24 @@ export const ArtworkLayerSchema = z.object({
   width: z.number().positive(),
   height: z.number().positive(),
   tint: ColorRoleIdSchema.optional(),
+  tints: z.record(z.string().min(1), ColorRoleIdSchema).optional(),
   replaceable: ReplaceableSchema.optional(),
 });
 export type ArtworkLayer = z.infer<typeof ArtworkLayerSchema>;
+
+export const ShapeLayerSchema = z.object({
+  ...baseLayerFields,
+  type: z.literal("shape"),
+  shape: z.enum(["rect", "ellipse", "line"]),
+  width: z.number().positive(),
+  height: z.number().min(0),
+  fill: ColorRoleIdSchema.optional(),
+  stroke: ColorRoleIdSchema.optional(),
+  strokeWidth: z.number().min(0).optional(),
+  radius: z.number().min(0).optional(),
+  opacity: z.number().min(0).max(1).optional(),
+});
+export type ShapeLayer = z.infer<typeof ShapeLayerSchema>;
 
 export const QrLayerSchema = z.object({
   ...baseLayerFields,
@@ -139,7 +154,7 @@ export interface StackLayer {
   children: Layer[];
 }
 
-export type Layer = TextLayer | ArtworkLayer | QrLayer | StackLayer;
+export type Layer = TextLayer | ArtworkLayer | ShapeLayer | QrLayer | StackLayer;
 
 export const StackLayerSchema: z.ZodType<StackLayer> = z.object({
   ...baseLayerFields,
@@ -154,6 +169,7 @@ export const StackLayerSchema: z.ZodType<StackLayer> = z.object({
 export const LayerSchema: z.ZodType<Layer> = z.discriminatedUnion("type", [
   TextLayerSchema,
   ArtworkLayerSchema,
+  ShapeLayerSchema,
   QrLayerSchema,
   StackLayerSchema as z.ZodObject<{
     type: z.ZodLiteral<"stack">;
@@ -166,6 +182,7 @@ export type TopLevelLayer = Layer & { position: Position };
 export const TopLevelLayerSchema: z.ZodType<TopLevelLayer> = z.union([
   TextLayerSchema.extend({ position: PositionSchema }),
   ArtworkLayerSchema.extend({ position: PositionSchema }),
+  ShapeLayerSchema.extend({ position: PositionSchema }),
   QrLayerSchema.extend({ position: PositionSchema }),
   z.object({
     ...baseLayerFields,
@@ -211,6 +228,47 @@ function validateLayerRoleRefs(
             code: z.ZodIssueCode.custom,
             path: [...layerPath, "tint"],
             message: `Artwork layer "${layer.id}" references undeclared color role "${layer.tint}"`,
+          });
+        }
+        if (layer.tints !== undefined) {
+          for (const [slotName, roleId] of Object.entries(layer.tints)) {
+            if (!roleIds.has(roleId)) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: [...layerPath, "tints", slotName],
+                message: `Artwork layer "${layer.id}" slot "${slotName}" references undeclared color role "${roleId}"`,
+              });
+            }
+          }
+        }
+        break;
+      case "shape":
+        if (layer.shape !== "line" && layer.height <= 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...layerPath, "height"],
+            message: `Shape "${layer.id}" of type "${layer.shape}" must have height > 0`,
+          });
+        }
+        if (layer.shape !== "rect" && layer.radius !== undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...layerPath, "radius"],
+            message: `Shape "${layer.id}" only supports radius when shape is "rect"`,
+          });
+        }
+        if (layer.fill !== undefined && !roleIds.has(layer.fill)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...layerPath, "fill"],
+            message: `Shape layer "${layer.id}" fill references undeclared color role "${layer.fill}"`,
+          });
+        }
+        if (layer.stroke !== undefined && !roleIds.has(layer.stroke)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...layerPath, "stroke"],
+            message: `Shape layer "${layer.id}" stroke references undeclared color role "${layer.stroke}"`,
           });
         }
         break;

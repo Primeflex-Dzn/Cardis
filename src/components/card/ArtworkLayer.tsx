@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type {
   ArtworkLayer as ArtworkLayerType,
   ResolvedColors,
@@ -12,22 +13,35 @@ interface ArtworkLayerProps {
 }
 
 export function ArtworkLayer({ layer, colors }: ArtworkLayerProps) {
-  const isTinted = layer.tint !== undefined;
+  const hasTintSlots =
+    layer.tints !== undefined && Object.keys(layer.tints).length > 0;
+  const isTinted = layer.tint !== undefined || hasTintSlots;
   const svgMarkup = isTinted ? (INLINE_SVG_ASSETS[layer.src] ?? null) : null;
   const tintColor = layer.tint ? colors[layer.tint] : undefined;
+
+  const style: CSSProperties & Record<`--card-slot-${string}`, string> = {
+    boxSizing: "border-box",
+    width: `${layer.width}px`,
+    height: `${layer.height}px`,
+    color: tintColor,
+    flexShrink: 0,
+  };
+
+  if (layer.tints) {
+    for (const [slotName, roleId] of Object.entries(layer.tints)) {
+      const slotColor = colors[roleId];
+      if (slotColor) {
+        style[`--card-slot-${slotName}`] = slotColor;
+      }
+    }
+  }
 
   return (
     <div
       data-layer-id={layer.id}
       data-layer-type="artwork"
       data-artwork-ready={!isTinted || svgMarkup !== null ? "true" : "false"}
-      style={{
-        boxSizing: "border-box",
-        width: `${layer.width}px`,
-        height: `${layer.height}px`,
-        color: tintColor,
-        flexShrink: 0,
-      }}
+      style={style}
     >
       {isTinted ? (
         svgMarkup ? (

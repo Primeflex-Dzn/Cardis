@@ -47,6 +47,7 @@ function resolveLayer<T extends Layer>(layer: T, design: CardDesign): T {
         visible,
         src: customAsset,
         tint: undefined,
+        tints: undefined,
         ...(box ? { width: box.width, height: box.height } : {}),
       };
 
@@ -67,7 +68,14 @@ function resolveLayer<T extends Layer>(layer: T, design: CardDesign): T {
       return resolvedArtwork as T;
     }
 
+    case "shape":
     case "qr": {
+      if (layer.type === "shape") {
+        return {
+          ...layer,
+          visible,
+        };
+      }
       const value = design.qrValue !== undefined ? design.qrValue : layer.value;
       return {
         ...layer,
