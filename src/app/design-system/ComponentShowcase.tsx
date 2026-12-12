@@ -18,7 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input, Textarea } from "@/components/ui/input";
+import { FieldError, Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Panel } from "@/components/ui/panel";
 import { Switch } from "@/components/ui/switch";
@@ -82,16 +82,16 @@ export function ComponentShowcase() {
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="ds-input-toggle">
-                <span>Business Name</span>
+                <span>Website</span>
                 <Switch
                   checked={switchOn}
                   onCheckedChange={setSwitchOn}
-                  aria-label="Toggle Business Name"
+                  aria-label="Toggle Website"
                 />
               </Label>
               <Input
                 id="ds-input-toggle"
-                defaultValue="Moverr Studio"
+                defaultValue="www.moverr.com"
                 readOnly
               />
             </div>
@@ -237,6 +237,85 @@ export function ComponentShowcase() {
           </Panel>
         </div>
       </div>
+
+      <Panel
+        variant="surface"
+        className="flex flex-col gap-4 border border-border"
+      >
+        <h3 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+          Input states
+        </h3>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ds-state-default">
+              <span>Default</span>
+              <span className="rounded-xs bg-surface-muted px-1.5 py-0.5 text-[10px] leading-3 font-medium text-text">
+                Paper
+              </span>
+            </Label>
+            <Input id="ds-state-default" aria-label="Default input" />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ds-state-focus">
+              <span>Focus</span>
+              <span className="rounded-xs bg-surface-muted px-1.5 py-0.5 text-[10px] leading-3 font-medium text-text">
+                Paper
+              </span>
+            </Label>
+            <Input
+              id="ds-state-focus"
+              data-state="focus"
+              aria-label="Focus input"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ds-state-filled">
+              <span>Filled</span>
+              <span className="rounded-xs bg-brand-accent-soft px-1.5 py-0.5 text-[10px] leading-3 font-medium text-brand-accent-foreground">
+                Derived
+              </span>
+            </Label>
+            <Input
+              id="ds-state-filled"
+              defaultValue="Johnson Doe"
+              readOnly
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ds-state-error">
+              <span>Error</span>
+              <span className="rounded-xs bg-brand-accent-soft px-1.5 py-0.5 text-[10px] leading-3 font-medium text-brand-accent-foreground">
+                Derived
+              </span>
+            </Label>
+            <Input
+              id="ds-state-error"
+              data-state="error"
+              aria-invalid="true"
+              defaultValue="jonedoe100"
+              readOnly
+            />
+            <FieldError>Enter a valid email address</FieldError>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ds-state-disabled">
+              <span>Disabled</span>
+              <span className="rounded-xs bg-brand-accent-soft px-1.5 py-0.5 text-[10px] leading-3 font-medium text-brand-accent-foreground">
+                Derived
+              </span>
+            </Label>
+            <Input
+              id="ds-state-disabled"
+              disabled
+              defaultValue="Unavailable"
+            />
+          </div>
+        </div>
+      </Panel>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel variant="surface" className="flex flex-col gap-2 border border-border">

@@ -169,6 +169,22 @@ export const colorTokens: CssVarToken[] = [
     source: "Derived fallback for shadcn destructive mapping & input error state",
     status: "derived",
   },
+  {
+    name: "input-focus-border",
+    cssVar: "--input-focus-border",
+    value: "#EDEDED",
+    role: "Input border color when active/focused",
+    source: "Full Name active Text Input borderColor",
+    status: "paper",
+  },
+  {
+    name: "input-error-border",
+    cssVar: "--input-error-border",
+    value: "#EDEDED",
+    role: "Input border color in error state (matches active input geometry)",
+    source: "Derived from Full Name active Text Input",
+    status: "derived",
+  },
 ];
 
 export const typographyTokens: TypographyToken[] = [
@@ -427,6 +443,22 @@ export const shadowTokens: CssVarToken[] = [
     role: "Elevation for Switch toggle knob",
     source: "Switch SVG feDropShadow filter",
     status: "paper",
+  },
+  {
+    name: "shadow-input-focus",
+    cssVar: "--shadow-input-focus",
+    value: "0px 0px 0px 1px #FFFFFF, 0px 0px 0px 2px #FE38FD",
+    role: "Input focus ring (1px surface offset + 1px brand-accent outer ring)",
+    source: "Full Name active Text Input boxShadow",
+    status: "paper",
+  },
+  {
+    name: "shadow-input-error",
+    cssVar: "--shadow-input-error",
+    value: "0px 0px 0px 1px #FFFFFF, 0px 0px 0px 2px #DC2626",
+    role: "Input error ring mirroring active geometry with danger color",
+    source: "Derived from Full Name active Text Input + danger token",
+    status: "derived",
   },
 ];
 
