@@ -65,6 +65,13 @@
   --icon-sm: 14px;
   --icon-md: 16px;
 
+  /* Motion tokens */
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 250ms;
+  --motion-duration-slow: 450ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Shadcn semantic mappings */
   --background: var(--canvas);
   --foreground: var(--text);
@@ -98,6 +105,7 @@
   --shadow-switch-thumb: 0px 1.74px 0.58px rgba(0, 0, 0, 0.06), 0px 1.74px 4.65px rgba(0, 0, 0, 0.15);
   --shadow-input-focus: 0px 0px 0px 1px #FFFFFF, 0px 0px 0px 2px #FE38FD;
   --shadow-input-error: 0px 0px 0px 1px #FFFFFF, 0px 0px 0px 2px #DC2626;
+  --shadow-card: 0px 16px 36px -12px rgba(0, 0, 0, 0.18), 0px 6px 14px -6px rgba(0, 0, 0, 0.10);
 }
 
 @theme inline {

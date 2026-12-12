@@ -510,6 +510,15 @@ export const shadowTokens: CssVarToken[] = [
     source: "Derived from Full Name active Text Input + danger token",
     status: "derived",
   },
+  {
+    name: "shadow-card",
+    cssVar: "--shadow-card",
+    value:
+      "0px 16px 36px -12px rgba(0, 0, 0, 0.18), 0px 6px 14px -6px rgba(0, 0, 0, 0.10)",
+    role: "Ambient elevation shadow for lifted/hovering cards (MagneticCard & FlipCard)",
+    source: "Derived for card flip and magnetic hover elevation",
+    status: "derived",
+  },
 ];
 
 export const borderTokens: CssVarToken[] = [
@@ -791,6 +800,49 @@ export const iconInventory: IconInventoryItem[] = [
   },
 ];
 
+export const motionTokens: CssVarToken[] = [
+  {
+    name: "motion-duration-fast",
+    cssVar: "--motion-duration-fast",
+    value: "150ms",
+    role: "Fast UI transitions such as tab label colors and reduced-motion crossfades",
+    source: "Derived motion foundation (tuning baseline)",
+    status: "derived",
+  },
+  {
+    name: "motion-duration-base",
+    cssVar: "--motion-duration-base",
+    value: "250ms",
+    role: "Standard interactive transitions",
+    source: "Derived motion foundation (tuning baseline)",
+    status: "derived",
+  },
+  {
+    name: "motion-duration-slow",
+    cssVar: "--motion-duration-slow",
+    value: "450ms",
+    role: "Emphasized 3D transitions and slower state reveals",
+    source: "Derived motion foundation (tuning baseline)",
+    status: "derived",
+  },
+  {
+    name: "motion-ease-standard",
+    cssVar: "--motion-ease-standard",
+    value: "cubic-bezier(0.2, 0, 0, 1)",
+    role: "Standard decel easing curve for CSS and Motion tweens",
+    source: "Derived motion foundation (tuning baseline)",
+    status: "derived",
+  },
+  {
+    name: "motion-ease-soft",
+    cssVar: "--motion-ease-soft",
+    value: "cubic-bezier(0.16, 1, 0.3, 1)",
+    role: "Softer exponential decel curve for ambient settles",
+    source: "Derived motion foundation (tuning baseline)",
+    status: "derived",
+  },
+];
+
 export const allCssVarTokens: CssVarToken[] = [
   ...colorTokens,
   ...spacingTokens,
@@ -799,4 +851,5 @@ export const allCssVarTokens: CssVarToken[] = [
   ...borderTokens,
   ...layoutTokens,
   ...iconTokens,
+  ...motionTokens,
 ];
