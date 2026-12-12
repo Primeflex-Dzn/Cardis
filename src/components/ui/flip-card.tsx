@@ -61,6 +61,39 @@ export function FlipCard({
     Math.abs(angle) < 0.01 ? "none" : `rotateY(${angle.toFixed(2)}deg)`
   );
 
+  const shadowTransform = useTransform(rotateY, (angle) => {
+    const projection = Math.abs(Math.cos((angle * Math.PI) / 180));
+    const sx = 0.2 + 0.8 * projection;
+    return Math.abs(sx - 1) < 0.001 ? "none" : `scaleX(${sx.toFixed(4)})`;
+  });
+
+  const renderShadowFills = () => (
+    <>
+      <div
+        data-slot="flip-card-shadow-ambient"
+        className={cn(
+          "pointer-events-none absolute inset-3 translate-y-4",
+          radiusClassName
+        )}
+        style={{
+          backgroundColor: "var(--shadow-card-ambient-color)",
+          filter: "blur(var(--shadow-card-ambient-blur))",
+        }}
+      />
+      <div
+        data-slot="flip-card-shadow-contact"
+        className={cn(
+          "pointer-events-none absolute inset-1.5 translate-y-1.5",
+          radiusClassName
+        )}
+        style={{
+          backgroundColor: "var(--shadow-card-contact-color)",
+          filter: "blur(var(--shadow-card-contact-blur))",
+        }}
+      />
+    </>
+  );
+
   React.useEffect(() => {
     flipShadowOpacity.set(shadow === "elevated" ? 1 : 0);
   }, [shadow, flipShadowOpacity]);
@@ -151,12 +184,13 @@ export function FlipCard({
         <div
           data-slot="flip-card-shadow"
           aria-hidden="true"
-          className={cn("pointer-events-none absolute inset-0", radiusClassName)}
+          className="pointer-events-none absolute inset-0"
           style={{
-            boxShadow: "var(--shadow-card)",
             opacity: shadow === "elevated" ? 1 : 0,
           }}
-        />
+        >
+          {renderShadowFills()}
+        </div>
         <motion.div
           data-slot="flip-card-face"
           data-face="front"
@@ -214,12 +248,14 @@ export function FlipCard({
       <motion.div
         data-slot="flip-card-shadow"
         aria-hidden="true"
-        className={cn("pointer-events-none absolute inset-0", radiusClassName)}
+        className="pointer-events-none absolute inset-0"
         style={{
-          boxShadow: "var(--shadow-card)",
+          transform: shadowTransform,
           opacity: flipShadowOpacity,
         }}
-      />
+      >
+        {renderShadowFills()}
+      </motion.div>
       <motion.div
         ref={innerRef}
         data-slot="flip-card-inner"

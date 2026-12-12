@@ -26,6 +26,7 @@ export interface MagneticCardProps {
   scale?: number;
   perspective?: number;
   activationMargin?: number;
+  maxShadowOffset?: number;
   sheen?: boolean;
   sheenOpacity?: number;
   spring?: SpringPresetName | SpringConfig;
@@ -47,6 +48,7 @@ export function MagneticCard({
   scale = magneticCardDefaults.scale,
   perspective = magneticCardDefaults.perspective,
   activationMargin = magneticCardDefaults.activationMargin,
+  maxShadowOffset = magneticCardDefaults.maxShadowOffset,
   sheen = magneticCardDefaults.sheen,
   sheenOpacity = magneticCardDefaults.sheenOpacity,
   spring = magneticCardDefaults.spring,
@@ -203,10 +205,19 @@ export function MagneticCard({
       rawY.set(ny * pull);
       rawScale.set(scale);
 
-      // Shadow follows pull and shifts opposite to the tilt
-      const tiltShiftPx = (maxTilt / 8) * 14;
-      rawShadowX.set(nx * pull - nx * tiltShiftPx);
-      rawShadowY.set(ny * pull - ny * tiltShiftPx);
+      // Shadow follows pull and shifts opposite to the tilt, capped so it stays tucked under the card
+      const tiltOppositeX = clamp(
+        -nx * (maxTilt * 1.5),
+        -maxShadowOffset,
+        maxShadowOffset
+      );
+      const tiltOppositeY = clamp(
+        -ny * (maxTilt * 1.5),
+        -maxShadowOffset,
+        maxShadowOffset
+      );
+      rawShadowX.set(nx * pull + tiltOppositeX);
+      rawShadowY.set(ny * pull + tiltOppositeY);
       rawShadowOpacity.set(1);
 
       if (sheen) {
@@ -247,6 +258,7 @@ export function MagneticCard({
     disabled,
     activationMargin,
     maxTilt,
+    maxShadowOffset,
     pull,
     scale,
     sheen,
@@ -286,13 +298,35 @@ export function MagneticCard({
         <motion.div
           data-slot="magnetic-card-shadow"
           aria-hidden="true"
-          className={cn("pointer-events-none absolute inset-0", radiusClassName)}
+          className="pointer-events-none absolute inset-0"
           style={{
-            boxShadow: "var(--shadow-card)",
             transform: disabled ? "none" : shadowTransform,
             opacity: disabled ? restShadowOpacity : springShadowOpacity,
           }}
-        />
+        >
+          <div
+            data-slot="magnetic-card-shadow-ambient"
+            className={cn(
+              "pointer-events-none absolute inset-3 translate-y-4",
+              radiusClassName
+            )}
+            style={{
+              backgroundColor: "var(--shadow-card-ambient-color)",
+              filter: "blur(var(--shadow-card-ambient-blur))",
+            }}
+          />
+          <div
+            data-slot="magnetic-card-shadow-contact"
+            className={cn(
+              "pointer-events-none absolute inset-1.5 translate-y-1.5",
+              radiusClassName
+            )}
+            style={{
+              backgroundColor: "var(--shadow-card-contact-color)",
+              filter: "blur(var(--shadow-card-contact-blur))",
+            }}
+          />
+        </motion.div>
       ) : null}
 
       <motion.div

@@ -50,6 +50,7 @@ export const magneticCardDefaults = {
   scale: 1.02,
   perspective: 1000,
   activationMargin: 24,
+  maxShadowOffset: 12,
   sheen: false,
   sheenOpacity: 0.12,
   spring: "soft" as SpringPresetName,
@@ -203,6 +204,12 @@ export const motionPropSpecs: MotionPropSpec[] = [
     prop: "activationMargin",
     defaultValue: `${magneticCardDefaults.activationMargin}px`,
     notes: "Pointer proximity margin around the untransformed card bounds",
+  },
+  {
+    component: "MagneticCard",
+    prop: "maxShadowOffset",
+    defaultValue: `${magneticCardDefaults.maxShadowOffset}px`,
+    notes: "Maximum opposite-to-tilt shadow displacement so the filled shadow stays tucked under the card",
   },
   {
     component: "MagneticCard",

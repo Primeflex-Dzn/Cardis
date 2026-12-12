@@ -65,6 +65,12 @@
   --icon-sm: 14px;
   --icon-md: 16px;
 
+  /* Filled card shadow tokens */
+  --shadow-card-ambient-color: rgba(0, 0, 0, 0.18);
+  --shadow-card-ambient-blur: 18px;
+  --shadow-card-contact-color: rgba(0, 0, 0, 0.10);
+  --shadow-card-contact-blur: 7px;
+
   /* Motion tokens */
   --motion-duration-fast: 150ms;
   --motion-duration-base: 250ms;
