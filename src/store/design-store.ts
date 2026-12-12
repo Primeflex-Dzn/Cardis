@@ -106,12 +106,16 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     const { templateId, design } = get();
     const template = getTemplate(templateId);
     const layer = template ? findTemplateLayer(template, layerId) : undefined;
+    const clampedValue =
+      layer?.type === "text" && layer.maxLength !== undefined
+        ? value.slice(0, layer.maxLength)
+        : value;
     const nextText = { ...design.text };
 
-    if (layer?.type === "text" && value === layer.content) {
+    if (layer?.type === "text" && clampedValue === layer.content) {
       delete nextText[layerId];
     } else {
-      nextText[layerId] = value;
+      nextText[layerId] = clampedValue;
     }
 
     set({

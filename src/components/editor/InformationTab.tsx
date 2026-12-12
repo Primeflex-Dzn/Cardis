@@ -47,6 +47,7 @@ export function InformationTab({ template }: InformationTabProps) {
             <Input
               id={inputId}
               value={value}
+              maxLength={layer.maxLength}
               disabled={layer.toggleable && !isVisible}
               onFocus={() => setActiveSide(side)}
               onChange={(event) => setText(layer.id, event.target.value)}

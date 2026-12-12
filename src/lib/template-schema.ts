@@ -79,6 +79,8 @@ export const TextLayerSchema = z.object({
   overflow: z.enum(["wrap", "shrink"]),
   maxWidth: z.number().positive().optional(),
   minFontSize: z.number().positive().optional(),
+  maxLength: z.number().int().positive().optional(),
+  maxLines: z.number().int().positive().optional(),
 });
 export type TextLayer = z.infer<typeof TextLayerSchema>;
 
