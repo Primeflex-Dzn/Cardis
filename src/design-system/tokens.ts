@@ -549,6 +549,22 @@ export const layoutTokens: CssVarToken[] = [
     status: "paper",
   },
   {
+    name: "edit-panel-scrollbar-width",
+    cssVar: "--edit-panel-scrollbar-width",
+    value: "6px",
+    role: "Reserved scrollbar strip width beside the edit panel form (decision: not in Paper)",
+    source: "Decision (Paper edit panel has no scrollbar)",
+    status: "derived",
+  },
+  {
+    name: "edit-panel-content-width",
+    cssVar: "--edit-panel-content-width",
+    value: "362px",
+    role: "Edit panel content width: 400px minus 16px left, 16px right, and 6px scrollbar strip (decision vs Paper 368px)",
+    source: "Decision (Paper edit panel content width is 368px)",
+    status: "derived",
+  },
+  {
     name: "preview-panel-width",
     cssVar: "--preview-panel-width",
     value: "752px",

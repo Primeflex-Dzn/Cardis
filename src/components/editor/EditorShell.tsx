@@ -47,10 +47,10 @@ export function EditorShell() {
           <Panel
             variant="surface"
             data-testid="editor-edit-panel"
-            className="flex h-full w-[var(--edit-panel-width)] shrink-0 flex-col justify-between overflow-hidden"
+            className="flex h-full w-[var(--edit-panel-width)] shrink-0 flex-col justify-between overflow-hidden px-0 py-[var(--panel-padding)]"
           >
             <div className="flex min-h-0 flex-1 flex-col gap-3">
-              <div className="flex shrink-0 items-center justify-between">
+              <div className="flex shrink-0 items-center justify-between pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]">
                 <div className="flex items-center gap-2">
                   <Badge variant="accent-soft">
                     <PenNib size={14} weight="fill" aria-hidden="true" />
@@ -60,6 +60,7 @@ export function EditorShell() {
                   </h1>
                 </div>
                 <Question
+                  data-testid="editor-help-icon"
                   size={16}
                   weight="bold"
                   className="text-text-muted"
@@ -71,67 +72,82 @@ export function EditorShell() {
                 defaultValue="information"
                 className="flex min-h-0 flex-1 flex-col gap-4"
               >
-                <TabsList
-                  variant="pills"
-                  iconOnActiveOnly
-                  data-testid="editor-panel-tabs"
-                >
-                  <TabsTrigger
-                    value="information"
-                    icon={<AddressBook size={16} weight="bold" aria-hidden="true" />}
-                    label="Information"
-                  />
-                  <TabsTrigger
-                    value="colors"
-                    icon={<PaintBrush size={16} weight="bold" aria-hidden="true" />}
-                    label="Colors"
-                  />
-                  <TabsTrigger
-                    value="upload"
-                    icon={<ImageIcon size={16} weight="bold" aria-hidden="true" />}
-                    label="Upload"
-                  />
-                  <TabsTrigger
-                    value="qr"
-                    icon={<QrCode size={16} weight="bold" aria-hidden="true" />}
-                    label="QR code"
-                  />
-                </TabsList>
+                <div className="shrink-0 pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]">
+                  <div
+                    data-testid="editor-tabs-row"
+                    className="w-[var(--edit-panel-content-width)]"
+                  >
+                    <TabsList
+                      variant="pills"
+                      iconOnActiveOnly
+                      data-testid="editor-panel-tabs"
+                    >
+                      <TabsTrigger
+                        value="information"
+                        icon={
+                          <AddressBook size={16} weight="bold" aria-hidden="true" />
+                        }
+                        label="Information"
+                      />
+                      <TabsTrigger
+                        value="colors"
+                        icon={
+                          <PaintBrush size={16} weight="bold" aria-hidden="true" />
+                        }
+                        label="Colors"
+                      />
+                      <TabsTrigger
+                        value="upload"
+                        icon={
+                          <ImageIcon size={16} weight="bold" aria-hidden="true" />
+                        }
+                        label="Upload"
+                      />
+                      <TabsTrigger
+                        value="qr"
+                        icon={<QrCode size={16} weight="bold" aria-hidden="true" />}
+                        label="QR code"
+                      />
+                    </TabsList>
+                  </div>
+                </div>
 
                 <TabsContent
                   value="information"
-                  className="thin-scrollbar -my-1 -mr-[var(--panel-padding)] -ml-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto py-1 pl-1"
+                  data-testid="editor-form-scroll"
+                  className="thin-scrollbar -my-1 min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto px-[var(--panel-padding)] py-1"
                 >
-                  <div className="w-[calc(var(--edit-panel-width)-var(--panel-padding)*2)]">
+                  <div className="w-full max-w-[var(--edit-panel-content-width)]">
                     <InformationTab template={template} />
                   </div>
                 </TabsContent>
 
                 <TabsContent
                   value="colors"
-                  className="min-h-0 flex-1 overflow-y-auto"
+                  className="min-h-0 flex-1 overflow-y-auto pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]"
                 >
                   <p className="py-6 text-sm text-text-muted">Coming soon</p>
                 </TabsContent>
 
                 <TabsContent
                   value="upload"
-                  className="min-h-0 flex-1 overflow-y-auto"
+                  className="min-h-0 flex-1 overflow-y-auto pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]"
                 >
                   <p className="py-6 text-sm text-text-muted">Coming soon</p>
                 </TabsContent>
 
                 <TabsContent
                   value="qr"
-                  className="min-h-0 flex-1 overflow-y-auto"
+                  className="min-h-0 flex-1 overflow-y-auto pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]"
                 >
                   <p className="py-6 text-sm text-text-muted">Coming soon</p>
                 </TabsContent>
               </Tabs>
             </div>
 
-            <div className="shrink-0 pt-4">
+            <div className="shrink-0 pt-4 pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]">
               <Button
+                data-testid="editor-save-btn"
                 variant="primary"
                 disabled
                 type="button"

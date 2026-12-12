@@ -53,6 +53,8 @@
   /* Layout tokens */
   --sidebar-width: 220px;
   --edit-panel-width: 400px;
+  --edit-panel-scrollbar-width: 6px;
+  --edit-panel-content-width: 362px;
   --preview-panel-width: 752px;
   --topbar-height: 32px;
   --panel-padding: 16px;
@@ -157,8 +159,12 @@
   }
 }
 
+.thin-scrollbar {
+  scrollbar-gutter: stable;
+}
+
 .thin-scrollbar::-webkit-scrollbar {
-  width: var(--space-1-5);
+  width: var(--edit-panel-scrollbar-width);
 }
 
 .thin-scrollbar::-webkit-scrollbar-track {
