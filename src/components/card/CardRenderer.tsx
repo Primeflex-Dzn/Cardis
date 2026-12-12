@@ -5,6 +5,7 @@ import { resolveCard } from "@/lib/resolve-card";
 import type {
   CardDesign,
   Position,
+  ResolvedColors,
   Template,
   TopLevelLayer,
 } from "@/lib/template-schema";
@@ -41,7 +42,10 @@ function getAnchoredPositionStyle(position: Position): CSSProperties {
   return style;
 }
 
-function renderTopLevelLayer(layer: TopLevelLayer, template: Template) {
+function renderTopLevelLayer(
+  layer: TopLevelLayer,
+  colors: ResolvedColors
+) {
   if (!hasVisibleContent(layer)) {
     return null;
   }
@@ -52,19 +56,19 @@ function renderTopLevelLayer(layer: TopLevelLayer, template: Template) {
     case "text":
       return (
         <div key={layer.id} style={posStyle}>
-          <TextLayer layer={layer} colors={template.colors} />
+          <TextLayer layer={layer} colors={colors} />
         </div>
       );
     case "artwork":
       return (
         <div key={layer.id} style={posStyle}>
-          <ArtworkLayer layer={layer} colors={template.colors} />
+          <ArtworkLayer layer={layer} colors={colors} />
         </div>
       );
     case "qr":
       return (
         <div key={layer.id} style={posStyle}>
-          <QrLayer layer={layer} colors={template.colors} />
+          <QrLayer layer={layer} colors={colors} />
         </div>
       );
     case "stack":
@@ -72,7 +76,7 @@ function renderTopLevelLayer(layer: TopLevelLayer, template: Template) {
         <div key={layer.id} style={posStyle}>
           <StackLayer
             layer={layer}
-            colors={template.colors}
+            colors={colors}
             width={layer.position.width}
             height={layer.position.height}
           />
@@ -96,7 +100,7 @@ export function CardRenderer({
 }: CardRendererProps) {
   const resolved = resolveCard(template, design);
   const sideSpec = resolved.sides[side];
-  const backgroundColor = resolved.colors[sideSpec.background].default;
+  const backgroundColor = resolved.resolvedColors[sideSpec.background];
 
   return (
     <div
@@ -114,7 +118,9 @@ export function CardRenderer({
         MozOsxFontSmoothing: "grayscale",
       }}
     >
-      {sideSpec.layers.map((layer) => renderTopLevelLayer(layer, resolved))}
+      {sideSpec.layers.map((layer) =>
+        renderTopLevelLayer(layer, resolved.resolvedColors)
+      )}
     </div>
   );
 }

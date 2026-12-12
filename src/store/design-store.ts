@@ -1,6 +1,7 @@
 import { create } from "zustand";
+import { normalizeHex } from "@/lib/colors";
 import { clearDesign, loadDesign, saveDesign } from "@/lib/design-storage";
-import type { CardDesign } from "@/lib/template-schema";
+import type { CardDesign, ColorRoleId, HexColor } from "@/lib/template-schema";
 import {
   DEFAULT_TEMPLATE_ID,
   findTemplateLayer,
@@ -18,6 +19,10 @@ export interface DesignStore {
   setText: (layerId: string, value: string) => void;
   resetText: (layerId: string) => void;
   setVisibility: (layerId: string, visible: boolean) => void;
+  setColor: (roleId: ColorRoleId, hex: string) => void;
+  resetColor: (roleId: ColorRoleId) => void;
+  resetAllColors: () => void;
+  setTemplate: (templateId: string) => void;
   setActiveSide: (side: CardSide) => void;
   hydrate: () => Promise<void>;
   resetDesign: () => Promise<void>;
@@ -65,9 +70,28 @@ function normalizeLoadedDesign(
     }
   }
 
+  // Keep undeclared role keys untouched so switching templates preserves them.
+  const nextColors: Partial<Record<ColorRoleId, HexColor>> = {};
+  for (const [roleId, rawHex] of Object.entries(loaded.colors)) {
+    if (rawHex === undefined) continue;
+    const role = template.colors.find((item) => item.id === roleId);
+    if (!role) {
+      nextColors[roleId] = rawHex;
+      continue;
+    }
+    const normalized = normalizeHex(rawHex);
+    if (normalized === null) continue;
+    if ("default" in role) {
+      const defaultHex = normalizeHex(role.default);
+      if (normalized === defaultHex) continue;
+    }
+    nextColors[roleId] = normalized;
+  }
+
   return {
     ...loaded,
     text: nextText,
+    colors: nextColors,
     visibility: nextVisibility,
   };
 }
@@ -168,6 +192,102 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     scheduleAutosave(get, set);
   },
 
+  setColor: (roleId, hex) => {
+    const normalized = normalizeHex(hex);
+    if (normalized === null) {
+      return;
+    }
+
+    const { templateId, design } = get();
+    const template = getTemplate(templateId);
+    const role = template?.colors.find((item) => item.id === roleId);
+    if (!role) {
+      return;
+    }
+
+    hasLocalMutation = true;
+    const nextColors = { ...design.colors };
+
+    if ("default" in role && normalized === normalizeHex(role.default)) {
+      delete nextColors[roleId];
+    } else {
+      nextColors[roleId] = normalized;
+    }
+
+    set({
+      design: {
+        ...design,
+        colors: nextColors,
+      },
+    });
+    scheduleAutosave(get, set);
+  },
+
+  resetColor: (roleId) => {
+    const { design } = get();
+    if (!(roleId in design.colors)) {
+      return;
+    }
+
+    hasLocalMutation = true;
+    const nextColors = { ...design.colors };
+    delete nextColors[roleId];
+
+    set({
+      design: {
+        ...design,
+        colors: nextColors,
+      },
+    });
+    scheduleAutosave(get, set);
+  },
+
+  resetAllColors: () => {
+    const { templateId, design } = get();
+    const template = getTemplate(templateId);
+    const declaredIds = new Set(template?.colors.map((role) => role.id) ?? []);
+    const nextColors: Partial<Record<ColorRoleId, HexColor>> = {};
+    let changed = false;
+
+    for (const [roleId, val] of Object.entries(design.colors)) {
+      if (declaredIds.has(roleId)) {
+        changed = true;
+      } else if (val !== undefined) {
+        nextColors[roleId] = val;
+      }
+    }
+
+    if (!changed) {
+      return;
+    }
+
+    hasLocalMutation = true;
+    set({
+      design: {
+        ...design,
+        colors: nextColors,
+      },
+    });
+    scheduleAutosave(get, set);
+  },
+
+  setTemplate: (templateId) => {
+    if (!getTemplate(templateId) || get().templateId === templateId) {
+      return;
+    }
+    if (saveTimer !== null) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    hasLocalMutation = false;
+    set({
+      templateId,
+      design: createEmptyDesign(templateId),
+      activeSide: "front",
+      saveStatus: "idle",
+    });
+  },
+
   setActiveSide: (side) => {
     if (get().activeSide !== side) {
       set({ activeSide: side });
@@ -179,7 +299,12 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     const templateId = get().templateId;
     const loaded = await loadDesign(templateId);
 
-    if (!loaded || hasLocalMutation !== mutationFlagBeforeLoad || hasLocalMutation) {
+    if (
+      !loaded ||
+      hasLocalMutation !== mutationFlagBeforeLoad ||
+      hasLocalMutation ||
+      get().templateId !== templateId
+    ) {
       return;
     }
 

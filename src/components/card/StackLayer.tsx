@@ -3,10 +3,10 @@
 import type { CSSProperties } from "react";
 import type {
   Layer,
+  ResolvedColors,
   StackAlign,
   StackJustify,
   StackLayer as StackLayerType,
-  TemplateColors,
 } from "@/lib/template-schema";
 import { ArtworkLayer } from "./ArtworkLayer";
 import { QrLayer } from "./QrLayer";
@@ -33,7 +33,7 @@ export function hasVisibleContent(layer: Layer): boolean {
   return true;
 }
 
-export function renderChildLayer(layer: Layer, colors: TemplateColors) {
+export function renderChildLayer(layer: Layer, colors: ResolvedColors) {
   switch (layer.type) {
     case "text":
       return <TextLayer layer={layer} colors={colors} />;
@@ -48,7 +48,7 @@ export function renderChildLayer(layer: Layer, colors: TemplateColors) {
 
 interface StackLayerProps {
   layer: StackLayerType;
-  colors: TemplateColors;
+  colors: ResolvedColors;
   width?: number;
   height?: number;
 }

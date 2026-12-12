@@ -2,19 +2,19 @@
 
 import type {
   ArtworkLayer as ArtworkLayerType,
-  TemplateColors,
+  ResolvedColors,
 } from "@/lib/template-schema";
 import { INLINE_SVG_ASSETS } from "@/templates/inline-svg-assets";
 
 interface ArtworkLayerProps {
   layer: ArtworkLayerType;
-  colors: TemplateColors;
+  colors: ResolvedColors;
 }
 
 export function ArtworkLayer({ layer, colors }: ArtworkLayerProps) {
   const isTinted = layer.tint !== undefined;
   const svgMarkup = isTinted ? (INLINE_SVG_ASSETS[layer.src] ?? null) : null;
-  const tintColor = layer.tint ? colors[layer.tint].default : undefined;
+  const tintColor = layer.tint ? colors[layer.tint] : undefined;
 
   return (
     <div

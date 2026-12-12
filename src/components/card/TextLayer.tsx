@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type {
-  TemplateColors,
+  ResolvedColors,
   TextLayer as TextLayerType,
 } from "@/lib/template-schema";
 
@@ -23,7 +23,7 @@ interface FitState {
 
 interface TextLayerProps {
   layer: TextLayerType;
-  colors: TemplateColors;
+  colors: ResolvedColors;
 }
 
 export function TextLayer({ layer, colors }: TextLayerProps) {
@@ -148,7 +148,7 @@ export function TextLayer({ layer, colors }: TextLayerProps) {
 
   const style: CSSProperties = {
     boxSizing: "border-box",
-    color: colors[layer.color].default,
+    color: colors[layer.color],
     fontFamily: resolveFontFamily(layer.fontFamily),
     fontWeight: layer.fontWeight,
     fontSize: `${activeFontSize}px`,

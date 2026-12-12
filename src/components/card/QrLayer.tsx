@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import QRCode from "qrcode";
-import type { QrLayer as QrLayerType, TemplateColors } from "@/lib/template-schema";
+import type { QrLayer as QrLayerType, ResolvedColors } from "@/lib/template-schema";
 
 function buildQrSvgPath(
   data: Uint8Array,
@@ -47,15 +47,13 @@ function buildQrSvgPath(
 
 interface QrLayerProps {
   layer: QrLayerType;
-  colors: TemplateColors;
+  colors: ResolvedColors;
 }
 
 export function QrLayer({ layer, colors }: QrLayerProps) {
-  const fgColor = colors[layer.foreground].default;
+  const fgColor = colors[layer.foreground];
   const bgColor =
-    layer.background === "transparent"
-      ? null
-      : colors[layer.background].default;
+    layer.background === "transparent" ? null : colors[layer.background];
 
   const qrData = useMemo(() => {
     try {

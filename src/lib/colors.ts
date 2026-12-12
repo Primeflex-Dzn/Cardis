@@ -1,0 +1,360 @@
+import { resolveCard } from "./resolve-card";
+import type {
+  CardDesign,
+  ColorRole,
+  ColorRoleId,
+  HexColor,
+  Layer,
+  ResolvedColors,
+  Template,
+} from "./template-schema";
+
+/**
+ * Standard role vocabulary templates should prefer so color customizations
+ * carry over naturally when switching templates. Templates may also define
+ * additional domain-specific roles (e.g. `highlight`).
+ */
+export const STANDARD_COLOR_ROLES = [
+  "background",
+  "foreground",
+  "accent",
+  "foregroundMuted",
+  "surface",
+  "accentSecondary",
+] as const;
+
+export const MAX_COLOR_LINK_DEPTH = 3;
+
+export type ColorRoleState = "default" | "linked" | "custom";
+
+export interface RoleUsageEntry {
+  layerId: string;
+  side: "front" | "back";
+}
+
+/**
+ * Normalizes a 3- or 6-digit hex string (with `#`, any case, optional outer
+ * whitespace) to uppercase `#RRGGBB`, or returns `null` if invalid.
+ */
+export function normalizeHex(input: string): HexColor | null {
+  const trimmed = input.trim();
+  const shortMatch = trimmed.match(/^#([0-9a-fA-F]{3})$/);
+  if (shortMatch) {
+    const [r, g, b] = shortMatch[1].toUpperCase().split("");
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+
+  const fullMatch = trimmed.match(/^#([0-9a-fA-F]{6})$/);
+  if (fullMatch) {
+    return `#${fullMatch[1].toUpperCase()}`;
+  }
+
+  return null;
+}
+
+const BLACK_HEX: HexColor = rgbToHex(0, 0, 0);
+
+function hexToRgb(hex: HexColor): [number, number, number] {
+  const normalized = normalizeHex(hex) ?? BLACK_HEX;
+  const r = Number.parseInt(normalized.slice(1, 3), 16);
+  const g = Number.parseInt(normalized.slice(3, 5), 16);
+  const b = Number.parseInt(normalized.slice(5, 7), 16);
+  return [r, g, b];
+}
+
+function rgbToHex(r: number, g: number, b: number): HexColor {
+  const clampByte = (value: number) =>
+    Math.min(255, Math.max(0, Math.round(value)));
+  const toHex = (value: number) =>
+    clampByte(value).toString(16).padStart(2, "0").toUpperCase();
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function blendHex(
+  targetHex: HexColor,
+  overHex: HexColor,
+  opacity: number
+): HexColor {
+  const clampedOpacity = Math.min(1, Math.max(0, opacity));
+  if (clampedOpacity >= 1) {
+    return normalizeHex(targetHex) ?? BLACK_HEX;
+  }
+
+  const [tr, tg, tb] = hexToRgb(targetHex);
+  const [or, og, ob] = hexToRgb(overHex);
+
+  return rgbToHex(
+    tr * clampedOpacity + or * (1 - clampedOpacity),
+    tg * clampedOpacity + og * (1 - clampedOpacity),
+    tb * clampedOpacity + ob * (1 - clampedOpacity)
+  );
+}
+
+function buildRoleMap(template: Template): Map<ColorRoleId, ColorRole> {
+  const map = new Map<ColorRoleId, ColorRole>();
+  for (const role of template.colors) {
+    map.set(role.id, role);
+  }
+  return map;
+}
+
+/**
+ * Resolves all declared template color roles to uppercase `#RRGGBB` hex
+ * strings, applying custom overrides from `design.colors` (unlinking linked
+ * roles when overridden) and resolving remaining linked roles with blending.
+ * Keys in `design.colors` not declared by the template are ignored.
+ */
+export function resolveColors(
+  template: Template,
+  design?: Pick<CardDesign, "colors">
+): ResolvedColors {
+  const roleMap = buildRoleMap(template);
+  const resolved: ResolvedColors = {};
+  const visiting = new Set<string>();
+
+  const resolveRole = (roleId: ColorRoleId): HexColor => {
+    if (resolved[roleId] !== undefined) {
+      return resolved[roleId];
+    }
+
+    const override = design?.colors?.[roleId];
+    if (override !== undefined) {
+      const normalizedOverride = normalizeHex(override);
+      if (normalizedOverride !== null) {
+        resolved[roleId] = normalizedOverride;
+        return normalizedOverride;
+      }
+    }
+
+    const role = roleMap.get(roleId);
+    if (!role) {
+      return BLACK_HEX;
+    }
+
+    if ("default" in role) {
+      const value = normalizeHex(role.default) ?? BLACK_HEX;
+      resolved[roleId] = value;
+      return value;
+    }
+
+    if (visiting.has(roleId)) {
+      return BLACK_HEX;
+    }
+
+    visiting.add(roleId);
+    const targetColor = resolveRole(role.link.to);
+    const opacity = role.link.opacity ?? 1;
+    let finalColor = targetColor;
+    if (opacity < 1) {
+      const overRoleId = role.link.over ?? "background";
+      const overColor = resolveRole(overRoleId);
+      finalColor = blendHex(targetColor, overColor, opacity);
+    }
+    visiting.delete(roleId);
+
+    resolved[roleId] = finalColor;
+    return finalColor;
+  };
+
+  for (const role of template.colors) {
+    resolveRole(role.id);
+  }
+
+  return resolved;
+}
+
+/**
+ * Resolves a template's default palette with zero custom overrides applied.
+ */
+export function resolveDefaultColors(template: Template): ResolvedColors {
+  return resolveColors(template, { colors: {} });
+}
+
+/**
+ * Returns whether a declared role currently resolves from its `"default"`,
+ * `"linked"`, or `"custom"` (overridden / unlinked) state.
+ */
+export function getRoleState(
+  template: Template,
+  design: Pick<CardDesign, "colors">,
+  roleId: ColorRoleId
+): ColorRoleState {
+  const role = template.colors.find((item) => item.id === roleId);
+  if (!role) {
+    return "default";
+  }
+
+  const override = design.colors[roleId];
+  const hasValidOverride =
+    override !== undefined && normalizeHex(override) !== null;
+
+  if (hasValidOverride) {
+    return "custom";
+  }
+
+  return "link" in role ? "linked" : "default";
+}
+
+function isLayerVisibleForUsage(layer: Layer): boolean {
+  if (!layer.visible) return false;
+  if (layer.type === "text" && layer.content.trim().length === 0) return false;
+  if (layer.type === "stack") {
+    return layer.children.some(isLayerVisibleForUsage);
+  }
+  return true;
+}
+
+function getEffectiveDependencyRoles(
+  template: Template,
+  design: Pick<CardDesign, "colors">
+): Map<ColorRoleId, Set<ColorRoleId>> {
+  const roleMap = buildRoleMap(template);
+  const depsMap = new Map<ColorRoleId, Set<ColorRoleId>>();
+
+  const collectDeps = (
+    roleId: ColorRoleId,
+    visiting: Set<ColorRoleId>
+  ): Set<ColorRoleId> => {
+    const cached = depsMap.get(roleId);
+    if (cached) return cached;
+
+    const deps = new Set<ColorRoleId>([roleId]);
+    const role = roleMap.get(roleId);
+    if (!role || !("link" in role) || getRoleState(template, design, roleId) !== "linked") {
+      depsMap.set(roleId, deps);
+      return deps;
+    }
+
+    if (visiting.has(roleId)) {
+      return deps;
+    }
+
+    visiting.add(roleId);
+    for (const dep of collectDeps(role.link.to, visiting)) {
+      deps.add(dep);
+    }
+    if ((role.link.opacity ?? 1) < 1 || role.link.over !== undefined) {
+      const overId = role.link.over ?? "background";
+      for (const dep of collectDeps(overId, visiting)) {
+        deps.add(dep);
+      }
+    }
+    visiting.delete(roleId);
+
+    depsMap.set(roleId, deps);
+    return deps;
+  };
+
+  for (const role of template.colors) {
+    collectDeps(role.id, new Set());
+  }
+
+  return depsMap;
+}
+
+function getDirectLayerRoleIds(layer: Layer): ColorRoleId[] {
+  switch (layer.type) {
+    case "text":
+      return [layer.color];
+    case "artwork":
+      return layer.tint !== undefined ? [layer.tint] : [];
+    case "qr":
+    case "stack":
+      // QR colors are excluded (handled on QR tab); stacks delegate to visible children
+      return [];
+  }
+}
+
+function collectLayerUsage(
+  layers: Layer[],
+  side: "front" | "back",
+  targetRoleId: ColorRoleId,
+  depsMap: Map<ColorRoleId, Set<ColorRoleId>>,
+  seen: Set<string>,
+  acc: RoleUsageEntry[]
+): void {
+  for (const layer of layers) {
+    if (!isLayerVisibleForUsage(layer)) {
+      continue;
+    }
+
+    if (layer.type === "stack") {
+      collectLayerUsage(layer.children, side, targetRoleId, depsMap, seen, acc);
+      continue;
+    }
+
+    const directRoles = getDirectLayerRoleIds(layer);
+    const usesTarget = directRoles.some((directRoleId) => {
+      if (directRoleId === targetRoleId) return true;
+      return depsMap.get(directRoleId)?.has(targetRoleId) ?? false;
+    });
+
+    if (usesTarget) {
+      const key = `${side}:${layer.id}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        acc.push({ layerId: layer.id, side });
+      }
+    }
+  }
+}
+
+/**
+ * Returns every visible layer across both sides that directly or transitively
+ * depends on `roleId`. Excludes hidden layers, empty text layers, layers inside
+ * hidden stacks, replaced custom-asset artwork tints, and QR layers.
+ */
+export function getRoleUsage(
+  template: Template,
+  design: CardDesign,
+  roleId: ColorRoleId
+): RoleUsageEntry[] {
+  const resolved = resolveCard(template, design);
+  const depsMap = getEffectiveDependencyRoles(template, design);
+  const seen = new Set<string>();
+  const usage: RoleUsageEntry[] = [];
+
+  collectLayerUsage(
+    resolved.sides.front.layers,
+    "front",
+    roleId,
+    depsMap,
+    seen,
+    usage
+  );
+  collectLayerUsage(
+    resolved.sides.back.layers,
+    "back",
+    roleId,
+    depsMap,
+    seen,
+    usage
+  );
+
+  return usage;
+}
+
+/**
+ * Convenience helper returning `true` when `roleId` is referenced (directly or
+ * through an active link chain) by any visible non-QR layer OR side background.
+ */
+export function isRoleUsed(
+  template: Template,
+  design: CardDesign,
+  roleId: ColorRoleId
+): boolean {
+  if (getRoleUsage(template, design, roleId).length > 0) {
+    return true;
+  }
+
+  const depsMap = getEffectiveDependencyRoles(template, design);
+  const frontBg = template.sides.front.background;
+  const backBg = template.sides.back.background;
+
+  return (
+    frontBg === roleId ||
+    backBg === roleId ||
+    (depsMap.get(frontBg)?.has(roleId) ?? false) ||
+    (depsMap.get(backBg)?.has(roleId) ?? false)
+  );
+}

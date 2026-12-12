@@ -1,10 +1,16 @@
+import { resolveColors } from "./colors";
 import type {
   CardDesign,
   Layer,
+  ResolvedColors,
   Side,
   Template,
   TopLevelLayer,
 } from "./template-schema";
+
+export type ResolvedCard = Template & {
+  resolvedColors: ResolvedColors;
+};
 
 function resolveLayer<T extends Layer>(layer: T, design: CardDesign): T {
   const visible =
@@ -88,28 +94,17 @@ function resolveSide(side: Side, design: CardDesign): Side {
 }
 
 /**
- * Merges user design overrides into a template without mutating either input.
+ * Merges user design overrides into a template without mutating either input,
+ * resolving all template color roles (including linked blends) into plain hex.
  * A design with no overrides returns the template defaults.
  */
-export function resolveCard(template: Template, design: CardDesign): Template {
+export function resolveCard(
+  template: Template,
+  design: CardDesign
+): ResolvedCard {
   return {
     ...template,
-    colors: {
-      background: {
-        ...template.colors.background,
-        default:
-          design.colors.background ?? template.colors.background.default,
-      },
-      accent: {
-        ...template.colors.accent,
-        default: design.colors.accent ?? template.colors.accent.default,
-      },
-      foreground: {
-        ...template.colors.foreground,
-        default:
-          design.colors.foreground ?? template.colors.foreground.default,
-      },
-    },
+    resolvedColors: resolveColors(template, design),
     sides: {
       front: resolveSide(template.sides.front, design),
       back: resolveSide(template.sides.back, design),
