@@ -21,10 +21,12 @@ export interface TypographyToken {
   status: TokenStatus;
 }
 
+export type IconAllowedWeight = "bold" | "fill";
+
 export interface IconInventoryItem {
   id: string;
   phosphorName: string;
-  weight: "regular" | "bold" | "fill";
+  weight: IconAllowedWeight;
   sizeToken: "icon-sm" | "icon-md";
   colorToken: string;
   usage: string;
@@ -559,7 +561,8 @@ export const iconTokens: CssVarToken[] = [
   },
 ];
 
-export const iconDefaultWeight = "bold" as const;
+export const iconDefaultWeight: IconAllowedWeight = "bold";
+export const iconAllowedWeights: readonly IconAllowedWeight[] = ["bold", "fill"];
 
 export const iconInventory: IconInventoryItem[] = [
   {
@@ -615,7 +618,7 @@ export const iconInventory: IconInventoryItem[] = [
   {
     id: "sketch-logo",
     phosphorName: "SketchLogo",
-    weight: "regular",
+    weight: "bold",
     sizeToken: "icon-md",
     colorToken: "brand-accent",
     usage: "Top bar 'Get pro' promo badge",
@@ -645,7 +648,7 @@ export const iconInventory: IconInventoryItem[] = [
   {
     id: "question",
     phosphorName: "Question",
-    weight: "regular",
+    weight: "bold",
     sizeToken: "icon-md",
     colorToken: "text-muted",
     usage: "Edit panel help trigger",

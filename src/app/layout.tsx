@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Inter_Tight } from "next/font/google";
+import { IconProvider } from "@/components/ui/icon-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${interTight.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-canvas text-text">
-        <TooltipProvider>{children}</TooltipProvider>
+        <IconProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </IconProvider>
       </body>
     </html>
   );

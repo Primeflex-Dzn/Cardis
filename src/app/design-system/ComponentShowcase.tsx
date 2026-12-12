@@ -195,7 +195,7 @@ export function ComponentShowcase() {
             </h3>
             <div className="flex flex-wrap items-center gap-6">
               <Badge variant="promo">
-                <SketchLogo size={16} weight="regular" />
+                <SketchLogo size={16} weight="bold" />
                 Get pro
               </Badge>
               <Badge variant="chip" className="border border-border">
@@ -227,7 +227,7 @@ export function ComponentShowcase() {
                   aria-label="Help information"
                   className="inline-flex cursor-pointer items-center justify-center rounded-xs text-text-muted hover:text-text"
                 >
-                  <Question size={16} weight="regular" />
+                  <Question size={16} weight="bold" />
                 </TooltipTrigger>
                 <TooltipContent>
                   Edit your card details and toggle optional fields

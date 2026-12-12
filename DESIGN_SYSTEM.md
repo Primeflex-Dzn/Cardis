@@ -36,11 +36,17 @@ The UI font is Geist. If a future sync from Paper finds a different UI font, rep
 ---
 
 ## Icon Rule (Phosphor Only)
+**Phosphor weights: bold (default) and fill only.**
 All app UI icons MUST come from `@phosphor-icons/react`:
-- **Client components (`"use client"`):** Import named icons directly from `"@phosphor-icons/react"`.
-- **Server components:** Import named icons directly from `"@phosphor-icons/react/dist/ssr"`.
-- **No wrapper component:** Render the Phosphor icon directly with explicit token sizes (`14` for `icon-sm`, `16` for `icon-md`) and weight (`bold` by default, `regular` / `fill` where specified in `tokens.ts`).
-- `lucide-react` must not be used anywhere in the codebase.
+- **Client components (`"use client"`):** Import named icons directly from `"@phosphor-icons/react"`. Default weight is `"bold"` via [IconProvider](file:///c:/Users/User/Documents/Cardis/src/components/ui/icon-provider.tsx) mounted in [layout.tsx](file:///c:/Users/User/Documents/Cardis/src/app/layout.tsx) (the one allowed provider exception).
+- **Server components:** Import named icons directly from `"@phosphor-icons/react/dist/ssr"`. Because Phosphor's SSR base (`SSRBase`) does not read `IconContext` and defaults to `"regular"`, every server-side icon **must** pass `weight="bold"` or `weight="fill"` explicitly.
+- **No other weights or libraries:** Never use `"thin"`, `"light"`, `"regular"`, or `"duotone"`, and never import `lucide-react`.
+- **No wrapper component:** Render the Phosphor icon directly with explicit token sizes (`14` for `icon-sm`, `16` for `icon-md`).
+
+Verify icon rules at any time with:
+```bash
+pnpm check:icons
+```
 
 ---
 

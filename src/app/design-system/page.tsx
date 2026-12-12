@@ -24,6 +24,7 @@ import { Panel } from "@/components/ui/panel";
 import {
   borderTokens,
   colorTokens,
+  iconAllowedWeights,
   iconDefaultWeight,
   iconInventory,
   iconTokens,
@@ -343,8 +344,8 @@ export default function DesignSystemPage() {
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
-              Icons (Phosphor — {iconInventory.length} icons, default weight:{" "}
-              {iconDefaultWeight})
+              Icons (Phosphor — {iconInventory.length} icons, allowed:{" "}
+              {iconAllowedWeights.join(", ")}, default: {iconDefaultWeight})
             </h2>
             <div className="flex items-center gap-3">
               {iconTokens.map((it) => (
