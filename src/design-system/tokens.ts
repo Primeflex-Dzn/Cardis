@@ -1,9 +1,12 @@
+export type TokenStatus = "paper" | "derived";
+
 export interface CssVarToken {
   name: string;
   cssVar: `--${string}`;
   value: string;
   role: string;
   source: string;
+  status: TokenStatus;
 }
 
 export interface TypographyToken {
@@ -15,6 +18,7 @@ export interface TypographyToken {
   letterSpacing: string;
   role: string;
   source: string;
+  status: TokenStatus;
 }
 
 export interface IconInventoryItem {
@@ -35,6 +39,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#F5F5F5",
     role: "App window background behind floating white panels",
     source: "Screen 01 - Edit card - Information (root)",
+    status: "paper",
   },
   {
     name: "surface-subtle",
@@ -42,6 +47,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#FAFAFA",
     role: "Main workspace container surface",
     source: "Screen 01 / Main workspace frame",
+    status: "paper",
   },
   {
     name: "surface",
@@ -49,6 +55,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#FFFFFF",
     role: "Elevated panel, input, chip, and active segment surface",
     source: "Sidebar, Edit panel, Preview panel, Inputs, What's new? chip",
+    status: "paper",
   },
   {
     name: "surface-muted",
@@ -56,6 +63,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#F8F8F8",
     role: "Active sidebar nav pill, active panel tab pill, segmented track",
     source: "Get Started nav item, Information tab, Front/Back track",
+    status: "paper",
   },
   {
     name: "secondary",
@@ -63,6 +71,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#F1F1F1",
     role: "Secondary button and icon button fill (merged #F3F3F3 edit icon)",
     source: "Change card button; Top bar pencil icon button (#F3F3F3)",
+    status: "paper",
   },
   {
     name: "surface-disabled",
@@ -70,6 +79,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#E3E3E3",
     role: "Disabled button fill and unchecked switch track",
     source: "Save and continue disabled button",
+    status: "paper",
   },
   {
     name: "border",
@@ -77,6 +87,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#EDEDED",
     role: "Input border and sidebar divider stroke",
     source: "Text Input border, Sidebar divider Line 9",
+    status: "paper",
   },
   {
     name: "border-subtle",
@@ -84,6 +95,7 @@ export const colorTokens: CssVarToken[] = [
     value: "rgba(0, 0, 0, 0.05)",
     role: "Subtle inner outline on active segmented tab",
     source: "Back segmented tab outline",
+    status: "paper",
   },
   {
     name: "text",
@@ -91,6 +103,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#1A1A1A",
     role: "Primary UI text and active/nav icons (merged #171717 nav labels)",
     source: "Wordmark, nav items, headings, Change card, Back tab, What's new?",
+    status: "paper",
   },
   {
     name: "text-muted",
@@ -98,6 +111,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#616161",
     role: "Labels, inactive tabs, captions, muted icons (merged #606060, #5B5B5B)",
     source: "Field labels, QR code tab, info note, email (#606060), Colors/Upload (#5B5B5B)",
+    status: "paper",
   },
   {
     name: "primary",
@@ -105,6 +119,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#1A1A1A",
     role: "Primary dark action button fill",
     source: "Download button",
+    status: "paper",
   },
   {
     name: "primary-foreground",
@@ -112,13 +127,15 @@ export const colorTokens: CssVarToken[] = [
     value: "#FFFFFF",
     role: "Text and icon color on primary dark buttons",
     source: "Download button text and CaretDown icon",
+    status: "paper",
   },
   {
     name: "brand-accent",
     cssVar: "--brand-accent",
     value: "#FE38FD",
     role: "Brand magenta accent for active switches, Get pro, and New card badge",
-    source: "Switches (on), New card icon tile, Get pro badge",
+    source: "Switches (on), New card icon tile, Get pro badge, Full Name focus ring",
+    status: "paper",
   },
   {
     name: "brand-accent-soft",
@@ -126,6 +143,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#FFE5FF",
     role: "Soft tinted badge background for section icons",
     source: "Edit card PenNib icon badge",
+    status: "paper",
   },
   {
     name: "brand-accent-foreground",
@@ -133,6 +151,7 @@ export const colorTokens: CssVarToken[] = [
     value: "#470640",
     role: "High-contrast plum foreground on brand-accent and brand-accent-soft",
     source: "New card Plus icon, Edit card PenNib icon",
+    status: "paper",
   },
   {
     name: "avatar-bg",
@@ -140,86 +159,95 @@ export const colorTokens: CssVarToken[] = [
     value: "#E3B8FF",
     role: "User avatar fallback fill",
     source: "Sidebar footer user avatar",
+    status: "paper",
   },
   {
     name: "danger",
     cssVar: "--danger",
     value: "#DC2626",
     role: "Destructive action and error state (fallback — not yet in Paper)",
-    source: "System fallback for shadcn destructive mapping",
+    source: "Derived fallback for shadcn destructive mapping & input error state",
+    status: "derived",
   },
 ];
 
 export const typographyTokens: TypographyToken[] = [
   {
     name: "promo",
-    fontFamily: "Inter",
+    fontFamily: "Geist",
     fontSize: "14px",
     fontWeight: 600,
     lineHeight: "20px",
     letterSpacing: "-0.2px",
     role: "Promotional CTA text",
     source: "Top bar Get pro label",
+    status: "paper",
   },
   {
     name: "ui-md",
-    fontFamily: "Inter",
+    fontFamily: "Geist",
     fontSize: "14px",
     fontWeight: 500,
     lineHeight: "20px",
     letterSpacing: "-0.2px",
     role: "Panel headings, panel tabs, primary/secondary/disabled buttons",
     source: "Edit card, Information/Colors/Upload/QR code, Download, Change card, Save and continue",
+    status: "paper",
   },
   {
     name: "ui-sm-medium",
-    fontFamily: "Inter",
+    fontFamily: "Geist",
     fontSize: "13px",
     fontWeight: 500,
     lineHeight: "20px",
     letterSpacing: "-0.2px",
     role: "Highlighted nav item, segmented tabs, top bar chip",
     source: "New card, Get Started, Front/Back tabs, What's new?",
+    status: "paper",
   },
   {
     name: "ui-sm",
-    fontFamily: "Inter",
+    fontFamily: "Geist",
     fontSize: "13px",
     fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "-0.2px",
     role: "Default sidebar nav items, saved card list items, top bar card title",
     source: "Templates, My Cards, saved card rows, Top bar card name",
+    status: "paper",
   },
   {
     name: "profile-name",
-    fontFamily: "Inter",
+    fontFamily: "Geist",
     fontSize: "13px",
     fontWeight: 500,
     lineHeight: "16px",
     letterSpacing: "-0.2px",
     role: "Compact user display name",
-    source: "Sidebar footer Agoro Oluwasegun",
+    source: "Sidebar footer Agoro Oluwasegun (Paper still shows Inter; synced to UI Geist)",
+    status: "paper",
   },
   {
     name: "field-label",
-    fontFamily: "Inter",
+    fontFamily: "Geist",
     fontSize: "12px",
     fontWeight: 400,
     lineHeight: "16px",
     letterSpacing: "0px",
     role: "Form input labels",
-    source: "Full Name, Job Title, Business Name, Phone Number, Email address",
+    source: "Full Name, Job Title, Website, Phone Number, Email address",
+    status: "paper",
   },
   {
     name: "caption",
-    fontFamily: "Inter",
+    fontFamily: "Geist",
     fontSize: "12px",
     fontWeight: 400,
     lineHeight: "16px",
     letterSpacing: "-0.2px",
     role: "Helper text, card dimensions info note, secondary profile line",
     source: "Card size info note, sidebar footer email",
+    status: "paper",
   },
 ];
 
@@ -228,15 +256,17 @@ export const spacingTokens: CssVarToken[] = [
     name: "space-0-5",
     cssVar: "--space-0-5",
     value: "2px",
-    role: "Segmented control container padding, profile line gap, Get pro gap",
+    role: "Segmented control container padding, profile line gap",
     source: "Front/Back track padding, profile text gap",
+    status: "paper",
   },
   {
     name: "space-1",
     cssVar: "--space-1",
     value: "4px",
-    role: "Panel tab gap, saved-cards list gap, card icon horizontal padding",
-    source: "Panel tabs gap, saved card rows gap",
+    role: "Panel tab gap, saved-cards list gap, Get pro icon-label gap",
+    source: "Panel tabs gap, saved card rows gap, Get pro badge",
+    status: "paper",
   },
   {
     name: "space-1-5",
@@ -244,6 +274,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "6px",
     role: "Nav item vertical padding, chip icon gap, segmented tab padding-y",
     source: "Nav items py, What's new? gap, Front/Back py",
+    status: "paper",
   },
   {
     name: "space-2",
@@ -251,6 +282,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "8px",
     role: "Panel gap, field label-to-input gap, button icon gap, nav group gap",
     source: "Workspace gap, form field gap, button gap, button py",
+    status: "paper",
   },
   {
     name: "space-2-5",
@@ -258,6 +290,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "10px",
     role: "Nav item horizontal padding",
     source: "Sidebar nav item px",
+    status: "paper",
   },
   {
     name: "space-3",
@@ -265,6 +298,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "12px",
     role: "Input padding, panel header vertical gap, nav icon-to-label gap",
     source: "Text Input padding, nav item gap, chip px",
+    status: "paper",
   },
   {
     name: "space-3-5",
@@ -272,6 +306,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "14px",
     role: "Segmented tab horizontal padding",
     source: "Front/Back tab px",
+    status: "paper",
   },
   {
     name: "space-4",
@@ -279,6 +314,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "16px",
     role: "Panel padding, form field stack gap, button horizontal padding, pill px",
     source: "Edit/Preview/Sidebar panel padding, button px, Information tab px",
+    status: "paper",
   },
   {
     name: "space-5",
@@ -286,6 +322,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "20px",
     role: "Sidebar horizontal padding",
     source: "Sidebar paddingInline",
+    status: "paper",
   },
   {
     name: "space-6",
@@ -293,6 +330,7 @@ export const spacingTokens: CssVarToken[] = [
     value: "24px",
     role: "Sidebar header-to-nav gap",
     source: "Sidebar top container gap",
+    status: "paper",
   },
   {
     name: "space-8",
@@ -300,13 +338,15 @@ export const spacingTokens: CssVarToken[] = [
     value: "32px",
     role: "Top bar actions gap, nav-to-saved-cards section gap",
     source: "Top bar right cluster gap, sidebar section gap",
+    status: "paper",
   },
   {
     name: "space-10",
     cssVar: "--space-10",
     value: "40px",
-    role: "Edit panel form-to-footer gap, preview card-to-actions gap",
+    role: "Edit panel form-to-footer minimum gap, preview actions stack gap",
     source: "Edit panel outer gap, preview actions stack gap",
+    status: "paper",
   },
 ];
 
@@ -317,6 +357,7 @@ export const radiusTokens: CssVarToken[] = [
     value: "4px",
     role: "Small icon badges, edit icon button, saved-card color squares",
     source: "New card badge, Edit card badge, pencil icon btn, card color squares",
+    status: "paper",
   },
   {
     name: "radius-sm",
@@ -324,6 +365,7 @@ export const radiusTokens: CssVarToken[] = [
     value: "6px",
     role: "Active segmented tab and top bar chip",
     source: "Back segmented tab, What's new? chip",
+    status: "paper",
   },
   {
     name: "radius-md",
@@ -331,6 +373,7 @@ export const radiusTokens: CssVarToken[] = [
     value: "8px",
     role: "Standard buttons, sidebar nav items, segmented track, card preview",
     source: "Download, Change card, Save and continue, Nav items, Front/Back track",
+    status: "paper",
   },
   {
     name: "radius-lg",
@@ -338,6 +381,7 @@ export const radiusTokens: CssVarToken[] = [
     value: "12px",
     role: "Text inputs and textareas",
     source: "Text Input",
+    status: "paper",
   },
   {
     name: "radius-xl",
@@ -345,6 +389,7 @@ export const radiusTokens: CssVarToken[] = [
     value: "16px",
     role: "Main floating panels and workspace surface",
     source: "Sidebar, Workspace, Edit panel, Preview panel",
+    status: "paper",
   },
   {
     name: "radius-pill",
@@ -352,6 +397,7 @@ export const radiusTokens: CssVarToken[] = [
     value: "9999px",
     role: "Panel tab pills, switches, circular user avatar",
     source: "Information/Colors/Upload/QR code tabs, Switch, User avatar",
+    status: "paper",
   },
 ];
 
@@ -362,6 +408,7 @@ export const shadowTokens: CssVarToken[] = [
     value: "0px 2px 4px -1px rgba(0, 0, 0, 0.03)",
     role: "Subtle depth under form inputs",
     source: "Text Input (#00000008 0px 2px 4px -1px)",
+    status: "paper",
   },
   {
     name: "shadow-segment",
@@ -370,6 +417,7 @@ export const shadowTokens: CssVarToken[] = [
       "0px 5px 13px -5px rgba(0, 0, 0, 0.05), 0px 2px 4px -1px rgba(0, 0, 0, 0.02)",
     role: "Elevation for active Front/Back segmented control tab",
     source: "Back segmented tab boxShadow",
+    status: "paper",
   },
   {
     name: "shadow-switch-thumb",
@@ -378,6 +426,7 @@ export const shadowTokens: CssVarToken[] = [
       "0px 1.74px 0.58px rgba(0, 0, 0, 0.06), 0px 1.74px 4.65px rgba(0, 0, 0, 0.15)",
     role: "Elevation for Switch toggle knob",
     source: "Switch SVG feDropShadow filter",
+    status: "paper",
   },
 ];
 
@@ -388,6 +437,7 @@ export const borderTokens: CssVarToken[] = [
     value: "1px",
     role: "Input border and divider thickness",
     source: "Text Input borderWidth, Line 9 stroke",
+    status: "paper",
   },
   {
     name: "border-swatch-width",
@@ -395,6 +445,7 @@ export const borderTokens: CssVarToken[] = [
     value: "2px",
     role: "Saved card color indicator square border width",
     source: "Sidebar saved-card 16x16 color square",
+    status: "paper",
   },
 ];
 
@@ -405,6 +456,7 @@ export const layoutTokens: CssVarToken[] = [
     value: "240px",
     role: "Left navigation sidebar width",
     source: "Sidebar frame (240x704)",
+    status: "paper",
   },
   {
     name: "edit-panel-width",
@@ -412,6 +464,7 @@ export const layoutTokens: CssVarToken[] = [
     value: "400px",
     role: "Center editor panel width",
     source: "Edit panel frame (400x632)",
+    status: "paper",
   },
   {
     name: "preview-panel-width",
@@ -419,6 +472,7 @@ export const layoutTokens: CssVarToken[] = [
     value: "752px",
     role: "Right card preview panel width at 1440px viewport",
     source: "Preview panel frame (752x632)",
+    status: "paper",
   },
   {
     name: "topbar-height",
@@ -426,6 +480,7 @@ export const layoutTokens: CssVarToken[] = [
     value: "32px",
     role: "Workspace top bar height",
     source: "Top bar frame (1160x32)",
+    status: "paper",
   },
   {
     name: "panel-padding",
@@ -433,6 +488,7 @@ export const layoutTokens: CssVarToken[] = [
     value: "16px",
     role: "Default inner padding of editor and preview panels",
     source: "Edit panel & Preview panel padding",
+    status: "paper",
   },
   {
     name: "region-gap",
@@ -440,6 +496,7 @@ export const layoutTokens: CssVarToken[] = [
     value: "8px",
     role: "Outer frame gap and gap between Edit and Preview panels",
     source: "Editor frame inset / panel row gap",
+    status: "paper",
   },
   {
     name: "topbar-gap",
@@ -447,6 +504,7 @@ export const layoutTokens: CssVarToken[] = [
     value: "16px",
     role: "Vertical gap between top bar and editor panels",
     source: "Main workspace column gap",
+    status: "paper",
   },
 ];
 
@@ -457,6 +515,7 @@ export const iconTokens: CssVarToken[] = [
     value: "14px",
     role: "Compact icons inside 24px badges and dropdown triggers",
     source: "Plus, PencilSimpleLine, PenNib, CaretDown (14x14)",
+    status: "paper",
   },
   {
     name: "icon-md",
@@ -464,6 +523,7 @@ export const iconTokens: CssVarToken[] = [
     value: "16px",
     role: "Standard UI icons across nav, tabs, buttons, chips, and info notes",
     source: "Lightning, Stack, CreditCard, SketchLogo, Fire, Question, Tabs, Info",
+    status: "paper",
   },
 ];
 

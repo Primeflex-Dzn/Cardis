@@ -12,6 +12,11 @@ All tokens are named by **semantic role**, never by visual appearance or raw val
 
 ---
 
+## Typography
+The UI font is Geist. If a future sync from Paper finds a different UI font, report it and do not switch silently.
+
+---
+
 ## Adding or Changing a Token
 1. **Update Paper first:** Make the visual change in the Paper source artboard.
 2. **Update [tokens.ts](file:///c:/Users/User/Documents/Cardis/src/design-system/tokens.ts):** Add or update the token entry with its `name`, `cssVar`, `value`, `role`, and `source` (Paper frame/layer name).

@@ -33,8 +33,23 @@ import {
   spacingTokens,
   typographyTokens,
   type IconInventoryItem,
+  type TokenStatus,
 } from "@/design-system/tokens";
 import { ComponentShowcase } from "./ComponentShowcase";
+
+function StatusTag({ status }: { status: TokenStatus }) {
+  return (
+    <span
+      className={
+        status === "paper"
+          ? "inline-flex items-center rounded-xs bg-surface-muted px-1.5 py-0.5 text-[10px] leading-3 font-medium text-text"
+          : "inline-flex items-center rounded-xs bg-brand-accent-soft px-1.5 py-0.5 text-[10px] leading-3 font-medium text-brand-accent-foreground"
+      }
+    >
+      {status === "paper" ? "Paper" : "Derived"}
+    </span>
+  );
+}
 
 function renderServerPhosphorIcon(item: IconInventoryItem): ReactNode {
   const size = item.sizeToken === "icon-sm" ? 14 : 16;
@@ -96,7 +111,7 @@ export default function DesignSystemPage() {
           </div>
           <Link
             href="/"
-            className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-surface px-3 text-[13px] leading-5 font-medium tracking-[-0.2px] text-text border border-border hover:bg-surface-muted transition-colors"
+            className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border bg-surface px-3 text-[13px] leading-5 font-medium tracking-[-0.2px] text-text transition-colors hover:bg-surface-muted"
           >
             <ArrowLeft size={14} weight="bold" />
             Back to Home
@@ -119,14 +134,17 @@ export default function DesignSystemPage() {
                   className="size-10 shrink-0 rounded-md border border-border"
                   style={{ backgroundColor: `var(${token.cssVar})` }}
                 />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[13px] leading-5 font-medium tracking-[-0.2px] text-text">
-                      {token.name}
-                    </span>
-                    <code className="font-mono text-xs text-text-muted">
-                      {token.value}
-                    </code>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[13px] leading-5 font-medium tracking-[-0.2px] text-text">
+                        {token.name}
+                      </span>
+                      <code className="font-mono text-xs text-text-muted">
+                        {token.value}
+                      </code>
+                    </div>
+                    <StatusTag status={token.status} />
                   </div>
                   <code className="font-mono text-[11px] text-text-muted">
                     {token.cssVar}
@@ -146,26 +164,32 @@ export default function DesignSystemPage() {
         {/* Typography */}
         <section className="flex flex-col gap-4">
           <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
-            Typography (UI Font: Inter)
+            Typography (UI Font: Geist)
           </h2>
-          <Panel variant="surface" className="flex flex-col divide-y divide-border border border-border p-0">
+          <Panel
+            variant="surface"
+            className="flex flex-col divide-y divide-border border border-border p-0"
+          >
             {typographyTokens.map((t) => (
               <div
                 key={t.name}
                 className="flex flex-col gap-1 px-4 py-3 lg:flex-row lg:items-center lg:justify-between"
               >
                 <div className="flex flex-col gap-0.5">
-                  <span
-                    style={{
-                      fontSize: t.fontSize,
-                      fontWeight: t.fontWeight,
-                      lineHeight: t.lineHeight,
-                      letterSpacing: t.letterSpacing,
-                    }}
-                    className="text-text"
-                  >
-                    {t.name} — The quick brown fox jumps over the lazy dog
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      style={{
+                        fontSize: t.fontSize,
+                        fontWeight: t.fontWeight,
+                        lineHeight: t.lineHeight,
+                        letterSpacing: t.letterSpacing,
+                      }}
+                      className="text-text"
+                    >
+                      {t.name} — The quick brown fox jumps over the lazy dog
+                    </span>
+                    <StatusTag status={t.status} />
+                  </div>
                   <span className="text-xs leading-4 text-text-muted">
                     {t.role} · Source: {t.source}
                   </span>
@@ -184,7 +208,10 @@ export default function DesignSystemPage() {
           <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
             Spacing Scale (2px / 4px increments)
           </h2>
-          <Panel variant="surface" className="flex flex-col gap-2.5 border border-border">
+          <Panel
+            variant="surface"
+            className="flex flex-col gap-2.5 border border-border"
+          >
             {spacingTokens.map((s) => (
               <div key={s.name} className="grid grid-cols-12 items-center gap-3">
                 <code className="col-span-2 font-mono text-xs text-text">
@@ -193,7 +220,7 @@ export default function DesignSystemPage() {
                 <code className="col-span-1 font-mono text-xs text-text-muted">
                   {s.value}
                 </code>
-                <div className="col-span-3 flex items-center">
+                <div className="col-span-2 flex items-center">
                   <div
                     className="h-3 rounded-xs bg-brand-accent"
                     style={{ width: `var(${s.cssVar})` }}
@@ -202,6 +229,9 @@ export default function DesignSystemPage() {
                 <span className="col-span-6 text-xs leading-4 text-text-muted">
                   {s.role}
                 </span>
+                <div className="col-span-1 flex justify-end">
+                  <StatusTag status={s.status} />
+                </div>
               </div>
             ))}
           </Panel>
@@ -209,7 +239,10 @@ export default function DesignSystemPage() {
 
         {/* Radii, Borders & Shadows */}
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Panel variant="surface" className="flex flex-col gap-4 border border-border">
+          <Panel
+            variant="surface"
+            className="flex flex-col gap-4 border border-border"
+          >
             <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
               Radii &amp; Borders
             </h2>
@@ -224,9 +257,12 @@ export default function DesignSystemPage() {
                     style={{ borderRadius: `var(${r.cssVar})` }}
                   />
                   <code className="font-mono text-xs text-text">{r.name}</code>
-                  <code className="font-mono text-[11px] text-text-muted">
-                    {r.value}
-                  </code>
+                  <div className="flex items-center gap-1.5">
+                    <code className="font-mono text-[11px] text-text-muted">
+                      {r.value}
+                    </code>
+                    <StatusTag status={r.status} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -235,10 +271,18 @@ export default function DesignSystemPage() {
                 <div key={b.name} className="flex items-center gap-2">
                   <div
                     className="size-6 rounded-xs border-brand-accent"
-                    style={{ borderWidth: `var(${b.cssVar})`, borderStyle: "solid" }}
+                    style={{
+                      borderWidth: `var(${b.cssVar})`,
+                      borderStyle: "solid",
+                    }}
                   />
                   <div className="flex flex-col">
-                    <code className="font-mono text-xs text-text">{b.name}</code>
+                    <div className="flex items-center gap-1.5">
+                      <code className="font-mono text-xs text-text">
+                        {b.name}
+                      </code>
+                      <StatusTag status={b.status} />
+                    </div>
                     <span className="text-[11px] text-text-muted">
                       {b.value} · {b.role}
                     </span>
@@ -248,7 +292,10 @@ export default function DesignSystemPage() {
             </div>
           </Panel>
 
-          <Panel variant="surface" className="flex flex-col gap-4 border border-border">
+          <Panel
+            variant="surface"
+            className="flex flex-col gap-4 border border-border"
+          >
             <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
               Shadows &amp; Layout Dimensions
             </h2>
@@ -256,17 +303,20 @@ export default function DesignSystemPage() {
               {shadowTokens.map((sh) => (
                 <div
                   key={sh.name}
-                  className="flex items-center justify-between rounded-md bg-surface-subtle p-3"
+                  className="flex items-center justify-between gap-2 rounded-md bg-surface-subtle p-3"
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className="size-10 rounded-md bg-surface"
+                      className="size-10 shrink-0 rounded-md bg-surface"
                       style={{ boxShadow: `var(${sh.cssVar})` }}
                     />
                     <div className="flex flex-col">
-                      <code className="font-mono text-xs text-text">
-                        {sh.name}
-                      </code>
+                      <div className="flex items-center gap-2">
+                        <code className="font-mono text-xs text-text">
+                          {sh.name}
+                        </code>
+                        <StatusTag status={sh.status} />
+                      </div>
                       <span className="text-xs text-text-muted">{sh.role}</span>
                     </div>
                   </div>
@@ -277,10 +327,11 @@ export default function DesignSystemPage() {
               {layoutTokens.map((l) => (
                 <div
                   key={l.name}
-                  className="flex items-center justify-between text-xs"
+                  className="flex items-center justify-between gap-2 text-xs"
                 >
                   <code className="font-mono text-text">{l.cssVar}</code>
-                  <span className="text-text-muted">{l.role}</span>
+                  <span className="flex-1 text-text-muted">{l.role}</span>
+                  <StatusTag status={l.status} />
                   <code className="font-mono text-text">{l.value}</code>
                 </div>
               ))}
@@ -297,9 +348,12 @@ export default function DesignSystemPage() {
             </h2>
             <div className="flex items-center gap-3">
               {iconTokens.map((it) => (
-                <code key={it.name} className="font-mono text-xs text-text-muted">
-                  {it.cssVar}: {it.value}
-                </code>
+                <div key={it.name} className="flex items-center gap-1.5">
+                  <code className="font-mono text-xs text-text-muted">
+                    {it.cssVar}: {it.value}
+                  </code>
+                  <StatusTag status={it.status} />
+                </div>
               ))}
             </div>
           </div>

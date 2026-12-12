@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Inter_Tight } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Inter_Tight } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-const interUi = Inter({
-  variable: "--font-ui-inter",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   weight: ["400", "500", "600"],
   subsets: ["latin"],
 });
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${interUi.variable} ${geistMono.variable} ${inter.variable} ${interTight.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${interTight.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-canvas text-text">
         <TooltipProvider>{children}</TooltipProvider>

@@ -89,8 +89,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-ui-inter), system-ui, sans-serif;
-  --font-heading: var(--font-ui-inter), system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 
   --color-background: var(--background);

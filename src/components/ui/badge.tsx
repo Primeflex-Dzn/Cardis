@@ -9,7 +9,7 @@ const badgeVariants = cva(
       variant: {
         chip: "h-8 gap-1.5 rounded-sm bg-surface px-3 py-2 text-[13px] leading-5 font-medium tracking-[-0.2px] text-text",
         promo:
-          "gap-0.5 bg-transparent px-0 text-sm leading-5 font-semibold tracking-[-0.2px] text-brand-accent",
+          "gap-1 bg-transparent px-0 text-sm leading-5 font-semibold tracking-[-0.2px] text-brand-accent",
         accent:
           "size-6 rounded-xs bg-brand-accent text-brand-accent-foreground",
         "accent-soft":
