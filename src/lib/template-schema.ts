@@ -25,6 +25,7 @@ export const IndependentColorRoleSchema = z
     label: z.string().min(1),
     group: z.string().min(1).optional(),
     default: HexColorSchema,
+    suggestions: z.array(HexColorSchema).max(5).optional(),
   })
   .strict();
 
@@ -34,6 +35,7 @@ export const LinkedColorRoleSchema = z
     label: z.string().min(1),
     group: z.string().min(1).optional(),
     link: ColorRoleLinkSchema,
+    suggestions: z.array(HexColorSchema).max(5).optional(),
   })
   .strict();
 

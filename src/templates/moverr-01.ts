@@ -7,9 +7,9 @@ export const moverr01Template: Template = TemplateSchema.parse({
   size: { width: 595, height: 340 },
   cornerRadius: 8,
   colors: [
-    { id: "background", label: "Background", group: "Base", default: "#710222" },
-    { id: "accent", label: "Accent", group: "Brand", default: "#EE3405" },
-    { id: "foreground", label: "Foreground", group: "Text", default: "#FFFFFF" },
+    { id: "background", label: "Background Color", group: "Base", default: "#710222" },
+    { id: "accent", label: "Primary Color", group: "Brand", default: "#EE3405" },
+    { id: "foreground", label: "Primary Text", group: "Text", default: "#FFFFFF" },
   ],
   sides: {
     front: {

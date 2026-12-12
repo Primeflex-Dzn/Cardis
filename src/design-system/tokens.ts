@@ -34,6 +34,14 @@ export interface IconInventoryItem {
   confidence: "confirmed" | "high";
 }
 
+export const DEFAULT_PAPER_SWATCH_COLORS = [
+  "#00D743",
+  "#229EFF",
+  "#FF6825",
+  "#A920DF",
+  "#FFE066",
+] as const;
+
 export const colorTokens: CssVarToken[] = [
   {
     name: "canvas",
@@ -116,6 +124,22 @@ export const colorTokens: CssVarToken[] = [
     status: "paper",
   },
   {
+    name: "text-placeholder",
+    cssVar: "--text-placeholder",
+    value: "#A3A3A3",
+    role: "Input placeholder and inactive sample hex text",
+    source: "Colors form hex & opacity input sample text (#FFFFFF / 100%)",
+    status: "paper",
+  },
+  {
+    name: "swatch-rainbow-gradient",
+    cssVar: "--swatch-rainbow-gradient",
+    value: "conic-gradient(in oklab from 315.71deg at 48.08% 49.04%, #F906D1 0%, #FF3B30 20%, #FFBE00 40%, #00D743 60%, #39D4DF 80%, #1B0AAE 100%)",
+    role: "Conic rainbow gradient for the custom color picker swatch",
+    source: "Colors form -> Frame 1171277327 (custom color swatch)",
+    status: "paper",
+  },
+  {
     name: "primary",
     cssVar: "--primary",
     value: "#1A1A1A",
@@ -169,6 +193,30 @@ export const colorTokens: CssVarToken[] = [
     value: "#DC2626",
     role: "Destructive action and error state (fallback — not yet in Paper)",
     source: "Derived fallback for shadcn destructive mapping & input error state",
+    status: "derived",
+  },
+  {
+    name: "warning",
+    cssVar: "--warning",
+    value: "#B45309",
+    role: "Non-blocking contrast warning text and icon color",
+    source: "Derived amber warning tone for WCAG 3:1 contrast notices",
+    status: "derived",
+  },
+  {
+    name: "warning-soft",
+    cssVar: "--warning-soft",
+    value: "#FFFBEB",
+    role: "Soft tinted container background for non-blocking contrast warnings",
+    source: "Derived amber warning surface for contrast notices",
+    status: "derived",
+  },
+  {
+    name: "warning-border",
+    cssVar: "--warning-border",
+    value: "#FDE68A",
+    role: "Subtle amber border for non-blocking contrast warning banners",
+    source: "Derived amber warning border for contrast notices",
     status: "derived",
   },
   {
@@ -250,6 +298,17 @@ export const typographyTokens: TypographyToken[] = [
     letterSpacing: "-0.2px",
     role: "Panel headings and primary/secondary/disabled buttons",
     source: "Edit card, Download, Change card, Save and continue (Paper panel tabs are also 14px)",
+    status: "paper",
+  },
+  {
+    name: "ui-md-regular",
+    fontFamily: "Geist",
+    fontSize: "14px",
+    fontWeight: 400,
+    lineHeight: "20px",
+    letterSpacing: "-0.2px",
+    role: "Compact hex input text and placeholder style",
+    source: "Colors form hex input text (#FFFFFF)",
     status: "paper",
   },
   {
@@ -551,6 +610,14 @@ export const shadowTokens: CssVarToken[] = [
     source: "Derived filled shadow equivalent of --shadow-card contact blur",
     status: "derived",
   },
+  {
+    name: "shadow-popover",
+    cssVar: "--shadow-popover",
+    value: "0px 10px 30px -10px rgba(0, 0, 0, 0.14), 0px 4px 12px -4px rgba(0, 0, 0, 0.08)",
+    role: "Floating elevation shadow for color picker popover",
+    source: "Derived elevation for Popover container (not designed in Paper)",
+    status: "derived",
+  },
 ];
 
 export const borderTokens: CssVarToken[] = [
@@ -568,6 +635,22 @@ export const borderTokens: CssVarToken[] = [
     value: "2px",
     role: "Saved card color indicator square border width",
     source: "Sidebar saved-card 16x16 color square",
+    status: "paper",
+  },
+  {
+    name: "swatch-ring-offset",
+    cssVar: "--swatch-ring-offset",
+    value: "1.5px",
+    role: "Inner white offset gap between active color swatch and outer selection ring",
+    source: "Colors form -> Component 5 selected swatch boxShadow",
+    status: "paper",
+  },
+  {
+    name: "swatch-ring-width",
+    cssVar: "--swatch-ring-width",
+    value: "3px",
+    role: "Outer radius of active swatch selection ring (1.5px white + 1.5px color ring)",
+    source: "Colors form -> Component 5 selected swatch boxShadow",
     status: "paper",
   },
 ];
@@ -644,6 +727,38 @@ export const layoutTokens: CssVarToken[] = [
     role: "Vertical gap between top bar and editor panels",
     source: "Main workspace column gap",
     status: "paper",
+  },
+  {
+    name: "swatch-size",
+    cssVar: "--swatch-size",
+    value: "24px",
+    role: "Square size of quick color swatches and custom rainbow swatch",
+    source: "Colors form -> Swatch tiles (24x24)",
+    status: "paper",
+  },
+  {
+    name: "hex-input-width",
+    cssVar: "--hex-input-width",
+    value: "82px",
+    role: "Width of compact hex color code input in Colors tab",
+    source: "Colors form -> Frame 18 (82x32)",
+    status: "paper",
+  },
+  {
+    name: "hex-input-height",
+    cssVar: "--hex-input-height",
+    value: "32px",
+    role: "Height of compact hex color code input in Colors tab",
+    source: "Colors form -> Frame 18 (82x32)",
+    status: "paper",
+  },
+  {
+    name: "opacity-dimmed",
+    cssVar: "--opacity-dimmed",
+    value: "0.48",
+    role: "Dimmed opacity for color sections whose role is currently unused on the card",
+    source: "Derived opacity level for Colors tab 'Not used' sections",
+    status: "derived",
   },
 ];
 
@@ -828,6 +943,46 @@ export const iconInventory: IconInventoryItem[] = [
     colorToken: "text",
     usage: "'Change card' secondary button",
     source: "ArrowsCounterClockwise (a9X)",
+    confidence: "confirmed",
+  },
+  {
+    id: "link",
+    phosphorName: "Link",
+    weight: "bold",
+    sizeToken: "icon-sm",
+    colorToken: "text-muted",
+    usage: "Linked color role indicator in Colors tab header",
+    source: "Derived Colors tab linked role indicator",
+    confidence: "confirmed",
+  },
+  {
+    id: "link-break",
+    phosphorName: "LinkBreak",
+    weight: "bold",
+    sizeToken: "icon-sm",
+    colorToken: "text",
+    usage: "Unlinked/custom color role relink action in Colors tab header",
+    source: "Derived Colors tab custom relink button",
+    confidence: "confirmed",
+  },
+  {
+    id: "arrow-counter-clockwise",
+    phosphorName: "ArrowCounterClockwise",
+    weight: "bold",
+    sizeToken: "icon-sm",
+    colorToken: "text-muted",
+    usage: "Reset independent custom color role to default in Colors tab header",
+    source: "Derived Colors tab reset action",
+    confidence: "confirmed",
+  },
+  {
+    id: "warning",
+    phosphorName: "Warning",
+    weight: "bold",
+    sizeToken: "icon-sm",
+    colorToken: "warning",
+    usage: "Non-blocking WCAG contrast warning notice in Colors tab",
+    source: "Derived Colors tab contrast warning indicator",
     confidence: "confirmed",
   },
 ];

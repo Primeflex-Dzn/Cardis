@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTRAST_MIN_RATIO,
+  DEFAULT_COLOR_SUGGESTIONS,
   getActivePalette,
   getContrastIssues,
   getContrastRatio,
+  getRoleDormantUsage,
   getRoleState,
   getRoleUsage,
   isRoleUsed,
+  isSameColor,
   normalizeHex,
   resolveColors,
   resolvePaletteColors,
@@ -340,5 +343,155 @@ describe("palettes resolution & detection", () => {
         colors: { ...paperPalette.colors, accent: "#00FF00" },
       })
     ).toBeNull();
+  });
+});
+
+describe("isSameColor & DEFAULT_COLOR_SUGGESTIONS", () => {
+  it("compares hex colors case-insensitively and across #RGB/#RRGGBB forms", () => {
+    expect(isSameColor("#fff", "#FFFFFF")).toBe(true);
+    expect(isSameColor(" #a1b ", "#AA11BB")).toBe(true);
+    expect(isSameColor("#ee3405", "#EE3405")).toBe(true);
+    expect(isSameColor("#710222", "#EE3405")).toBe(false);
+    expect(isSameColor("FFFFFF", "#FFFFFF")).toBe(false);
+    expect(isSameColor("#GGGGGG", "#000000")).toBe(false);
+  });
+
+  it("defines the 5 default preset swatch hexes from Paper in one place", () => {
+    expect(DEFAULT_COLOR_SUGGESTIONS).toEqual([
+      "#00D743",
+      "#229EFF",
+      "#FF6825",
+      "#A920DF",
+      "#FFE066",
+    ]);
+  });
+});
+
+describe("getRoleDormantUsage", () => {
+  it("reports 'toggled off' for hidden layers and 'empty text' for blank text layers with layer labels", () => {
+    const design: CardDesign = {
+      templateId: "moverr-01",
+      text: { title: "   " },
+      colors: {},
+      visibility: { pattern: false, email: false },
+      assets: {},
+    };
+
+    expect(getRoleDormantUsage(moverr01Template, design, "accent")).toEqual([
+      {
+        layerId: "pattern",
+        label: "Background Pattern",
+        side: "front",
+        reason: "toggled off",
+      },
+    ]);
+
+    expect(getRoleDormantUsage(moverr01Template, design, "foreground")).toEqual([
+      {
+        layerId: "title",
+        label: "Job Title",
+        side: "back",
+        reason: "empty text",
+      },
+      {
+        layerId: "email",
+        label: "Email address",
+        side: "back",
+        reason: "toggled off",
+      },
+    ]);
+  });
+
+  it("excludes visible layers and QR layers from dormant usage", () => {
+    const design: CardDesign = {
+      templateId: "moverr-01",
+      text: {},
+      colors: {},
+      visibility: { qr: false },
+      assets: {},
+    };
+
+    expect(getRoleDormantUsage(moverr01Template, design, "foreground")).toEqual(
+      []
+    );
+  });
+
+  it("tracks hidden stack children and transitive active links in dormant usage", () => {
+    const hiddenStackDesign: CardDesign = {
+      templateId: "moverr-01",
+      text: { address: "" },
+      colors: {},
+      visibility: { contactBlock: false },
+      assets: {},
+    };
+
+    // An ancestor-hidden stack marks children as toggled off cleanly
+    expect(
+      getRoleDormantUsage(moverr01Template, hiddenStackDesign, "foreground")
+    ).toEqual([
+      {
+        layerId: "website",
+        label: "Website",
+        side: "back",
+        reason: "toggled off",
+      },
+      {
+        layerId: "phone",
+        label: "Phone Number",
+        side: "back",
+        reason: "toggled off",
+      },
+      {
+        layerId: "email",
+        label: "Email address",
+        side: "back",
+        reason: "toggled off",
+      },
+      {
+        layerId: "address",
+        label: "Address",
+        side: "back",
+        reason: "toggled off",
+      },
+    ]);
+
+    // Clearing Job Title (which uses linked foregroundMuted) shows dormant usage for both foregroundMuted and foreground
+    const emptyLinkedTextDesign: CardDesign = {
+      templateId: "fixture-colors",
+      text: { cardTitle: "" },
+      colors: {},
+      visibility: {},
+      assets: {},
+    };
+
+    expect(
+      getRoleDormantUsage(
+        fixtureColorsTemplate,
+        emptyLinkedTextDesign,
+        "foregroundMuted"
+      )
+    ).toEqual([
+      {
+        layerId: "cardTitle",
+        label: "Job Title",
+        side: "front",
+        reason: "empty text",
+      },
+    ]);
+
+    expect(
+      getRoleDormantUsage(
+        fixtureColorsTemplate,
+        emptyLinkedTextDesign,
+        "foreground"
+      )
+    ).toEqual([
+      {
+        layerId: "cardTitle",
+        label: "Job Title",
+        side: "front",
+        reason: "empty text",
+      },
+    ]);
   });
 });

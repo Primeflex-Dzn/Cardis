@@ -14,17 +14,49 @@ export const fixtureColorsTemplate: Template = {
   size: { width: 595, height: 340 },
   cornerRadius: 8,
   colors: [
-    { id: "background", label: "Background", group: "Base", default: "#0F172A" },
-    { id: "surface", label: "Surface", group: "Surface", default: "#1E293B" },
-    { id: "foreground", label: "Foreground", group: "Text", default: "#F8FAFC" },
+    {
+      id: "background",
+      label: "Background Color",
+      group: "Base",
+      default: "#0F172A",
+    },
+    {
+      id: "surface",
+      label: "Surface Color",
+      group: "Surface",
+      default: "#1E293B",
+    },
+    {
+      id: "foreground",
+      label: "Primary Text",
+      group: "Text",
+      default: "#F8FAFC",
+    },
     {
       id: "foregroundMuted",
-      label: "Muted Foreground",
+      label: "Secondary Text",
       group: "Text",
       link: { to: "foreground", opacity: 0.7, over: "background" },
     },
-    { id: "accent", label: "Accent", group: "Brand", default: "#38BDF8" },
-    { id: "highlight", label: "Highlight", group: "Brand", default: "#F59E0B" },
+    {
+      id: "accent",
+      label: "Primary Color",
+      group: "Brand",
+      default: "#38BDF8",
+    },
+    {
+      id: "accentSecondary",
+      label: "Secondary Color",
+      group: "Brand",
+      default: "#A78BFA",
+    },
+    {
+      id: "highlight",
+      label: "Highlight",
+      group: "Brand",
+      default: "#F59E0B",
+      suggestions: ["#F59E0B", "#EC4899", "#10B981", "#6366F1"],
+    },
   ],
   palettes: [
     {
@@ -35,6 +67,7 @@ export const fixtureColorsTemplate: Template = {
         surface: "#1E293B",
         foreground: "#F8FAFC",
         accent: "#38BDF8",
+        accentSecondary: "#A78BFA",
         highlight: "#F59E0B",
       },
     },
@@ -46,6 +79,7 @@ export const fixtureColorsTemplate: Template = {
         surface: "#EFE9DF",
         foreground: "#1C1917",
         accent: "#DC2626",
+        accentSecondary: "#7C3AED",
         highlight: "#D97706",
       },
     },
@@ -144,6 +178,26 @@ export const fixtureColorsTemplate: Template = {
     back: {
       background: "background",
       layers: [
+        {
+          id: "backTagline",
+          label: "Tagline",
+          type: "text",
+          content: "Built with Cardis",
+          fontFamily: "Inter",
+          fontWeight: 400,
+          fontSize: 14,
+          lineHeight: 1.2,
+          letterSpacing: 0,
+          align: "left",
+          color: "accentSecondary",
+          overflow: "shrink",
+          maxWidth: 400,
+          minFontSize: 10,
+          maxLength: 40,
+          visible: true,
+          toggleable: false,
+          position: { x: 32, y: 224, anchor: "top-left" },
+        },
         {
           id: "dividerLine",
           label: "Divider Line",
@@ -270,3 +324,48 @@ export const fixtureColorDemoVariants: FixtureDemoVariant[] = [
     },
   },
 ];
+
+export const fixtureColorsTabShowcaseDesigns = {
+  palettesDefault: {
+    templateId: "fixture-colors",
+    text: {},
+    colors: {},
+    visibility: {},
+    assets: {},
+  } satisfies CardDesign,
+  linked: {
+    templateId: "fixture-colors",
+    text: {},
+    colors: {},
+    visibility: {},
+    assets: {},
+  } satisfies CardDesign,
+  customUnlinked: {
+    templateId: "fixture-colors",
+    text: {},
+    colors: { foregroundMuted: "#F472B6" },
+    visibility: {},
+    assets: {},
+  } satisfies CardDesign,
+  notUsed: {
+    templateId: "fixture-colors",
+    text: {},
+    colors: {},
+    visibility: { accentEllipse: false },
+    assets: {},
+  } satisfies CardDesign,
+  contrastWarning: {
+    templateId: "fixture-colors",
+    text: {},
+    colors: { foreground: "#334155" },
+    visibility: {},
+    assets: {},
+  } satisfies CardDesign,
+  invalidHex: {
+    templateId: "fixture-colors",
+    text: {},
+    colors: { accent: "#229EFF" },
+    visibility: {},
+    assets: {},
+  } satisfies CardDesign,
+};

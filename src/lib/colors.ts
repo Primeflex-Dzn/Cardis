@@ -1,3 +1,4 @@
+import { DEFAULT_PAPER_SWATCH_COLORS } from "@/design-system/tokens";
 import { resolveCard } from "./resolve-card";
 import type {
   CardDesign,
@@ -25,12 +26,23 @@ export const STANDARD_COLOR_ROLES = [
 
 export const MAX_COLOR_LINK_DEPTH = 3;
 export const CONTRAST_MIN_RATIO = 3;
+export const DEFAULT_COLOR_SUGGESTIONS: readonly HexColor[] =
+  DEFAULT_PAPER_SWATCH_COLORS;
 
 export type ColorRoleState = "default" | "linked" | "custom";
 
 export interface RoleUsageEntry {
   layerId: string;
   side: "front" | "back";
+}
+
+export type DormantUsageReason = "toggled off" | "empty text";
+
+export interface DormantRoleUsageEntry {
+  layerId: string;
+  label: string;
+  side: "front" | "back";
+  reason: DormantUsageReason;
 }
 
 export interface ContrastIssue {
@@ -59,6 +71,16 @@ export function normalizeHex(input: string): HexColor | null {
   }
 
   return null;
+}
+
+/**
+ * Compares two hex color strings after normalization. Returns `false` if either
+ * input is not a valid `#RGB` or `#RRGGBB` hex color.
+ */
+export function isSameColor(a: string, b: string): boolean {
+  const normA = normalizeHex(a);
+  const normB = normalizeHex(b);
+  return normA !== null && normB !== null && normA === normB;
 }
 
 const BLACK_HEX: HexColor = rgbToHex(0, 0, 0);
@@ -361,6 +383,120 @@ export function getRoleUsage(
   );
 
   return usage;
+}
+
+function collectDormantLayerUsage(
+  layers: Layer[],
+  design: CardDesign,
+  side: "front" | "back",
+  targetRoleId: ColorRoleId,
+  depsMap: Map<ColorRoleId, Set<ColorRoleId>>,
+  ancestorHidden: boolean,
+  seen: Set<string>,
+  acc: DormantRoleUsageEntry[]
+): void {
+  for (const layer of layers) {
+    const ownToggleVisible =
+      layer.toggleable && design.visibility[layer.id] !== undefined
+        ? (design.visibility[layer.id] as boolean)
+        : layer.visible;
+    const isToggledOff = ancestorHidden || !ownToggleVisible;
+
+    if (layer.type === "stack") {
+      collectDormantLayerUsage(
+        layer.children,
+        design,
+        side,
+        targetRoleId,
+        depsMap,
+        isToggledOff,
+        seen,
+        acc
+      );
+      continue;
+    }
+
+    if (layer.type === "qr") {
+      continue;
+    }
+
+    const resolvedContent =
+      layer.type === "text"
+        ? (design.text[layer.id] ?? layer.content)
+        : undefined;
+    const isEmptyText =
+      layer.type === "text" && (resolvedContent?.trim().length ?? 0) === 0;
+
+    if (!isToggledOff && !isEmptyText) {
+      continue;
+    }
+
+    // Replaced artwork no longer uses its template tint roles.
+    if (layer.type === "artwork" && design.assets[layer.id] !== undefined) {
+      continue;
+    }
+
+    const reason: DormantUsageReason = isToggledOff
+      ? "toggled off"
+      : "empty text";
+
+    const directRoles = getDirectLayerRoleIds(layer);
+    const usesTarget = directRoles.some((directRoleId) => {
+      if (directRoleId === targetRoleId) return true;
+      return depsMap.get(directRoleId)?.has(targetRoleId) ?? false;
+    });
+
+    if (usesTarget) {
+      const key = `${side}:${layer.id}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        acc.push({
+          layerId: layer.id,
+          label: layer.label,
+          side,
+          reason,
+        });
+      }
+    }
+  }
+}
+
+/**
+ * Returns every non-QR layer across both sides that references `roleId`
+ * (directly or through active links) but is currently invisible, along with
+ * why it is invisible (`"toggled off"` or `"empty text"`) and its layer label.
+ */
+export function getRoleDormantUsage(
+  template: Template,
+  design: CardDesign,
+  roleId: ColorRoleId
+): DormantRoleUsageEntry[] {
+  const depsMap = getEffectiveDependencyRoles(template, design);
+  const seen = new Set<string>();
+  const dormant: DormantRoleUsageEntry[] = [];
+
+  collectDormantLayerUsage(
+    template.sides.front.layers,
+    design,
+    "front",
+    roleId,
+    depsMap,
+    false,
+    seen,
+    dormant
+  );
+  collectDormantLayerUsage(
+    template.sides.back.layers,
+    design,
+    "back",
+    roleId,
+    depsMap,
+    false,
+    seen,
+    dormant
+  );
+
+  return dormant;
 }
 
 /**

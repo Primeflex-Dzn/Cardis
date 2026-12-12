@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   AddressBook,
+  ArrowCounterClockwise,
   ArrowLeft,
   ArrowsCounterClockwise,
   CaretDown,
@@ -10,6 +11,8 @@ import {
   Fire,
   Image as ImageIcon,
   Lightning,
+  Link as LinkIcon,
+  LinkBreak,
   PaintBrush,
   PenNib,
   PencilSimpleLine,
@@ -18,6 +21,7 @@ import {
   Question,
   SketchLogo,
   Stack,
+  Warning,
 } from "@phosphor-icons/react/dist/ssr";
 import { Panel } from "@/components/ui/panel";
 import {
@@ -91,6 +95,14 @@ function renderServerPhosphorIcon(item: IconInventoryItem): ReactNode {
       return <CaretDown size={size} weight={weight} />;
     case "ArrowsCounterClockwise":
       return <ArrowsCounterClockwise size={size} weight={weight} />;
+    case "Link":
+      return <LinkIcon size={size} weight={weight} />;
+    case "LinkBreak":
+      return <LinkBreak size={size} weight={weight} />;
+    case "ArrowCounterClockwise":
+      return <ArrowCounterClockwise size={size} weight={weight} />;
+    case "Warning":
+      return <Warning size={size} weight={weight} />;
     default:
       return null;
   }
@@ -133,7 +145,7 @@ export default function DesignSystemPage() {
               >
                 <div
                   className="size-10 shrink-0 rounded-md border border-border"
-                  style={{ backgroundColor: `var(${token.cssVar})` }}
+                  style={{ background: `var(${token.cssVar})` }}
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">

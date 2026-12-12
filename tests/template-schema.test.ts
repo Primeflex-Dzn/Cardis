@@ -206,4 +206,49 @@ describe("TemplateSchema validation", () => {
     const result = CardDesignSchema.safeParse(oldSavedDesign);
     expect(result.success).toBe(true);
   });
+
+  it("validates up to 5 valid hex suggestions on color roles", () => {
+    const validSuggestions = {
+      ...moverr01Template,
+      colors: [
+        {
+          ...moverr01Template.colors[0],
+          suggestions: ["#112233", "#445566", "#778899", "#AABBCC", "#fff"],
+        },
+        ...moverr01Template.colors.slice(1),
+      ],
+    };
+    expect(TemplateSchema.safeParse(validSuggestions).success).toBe(true);
+
+    const tooManySuggestions = {
+      ...moverr01Template,
+      colors: [
+        {
+          ...moverr01Template.colors[0],
+          suggestions: [
+            "#112233",
+            "#445566",
+            "#778899",
+            "#AABBCC",
+            "#DDEEFF",
+            "#000000",
+          ],
+        },
+        ...moverr01Template.colors.slice(1),
+      ],
+    };
+    expect(TemplateSchema.safeParse(tooManySuggestions).success).toBe(false);
+
+    const invalidSuggestionHex = {
+      ...moverr01Template,
+      colors: [
+        {
+          ...moverr01Template.colors[0],
+          suggestions: ["112233"],
+        },
+        ...moverr01Template.colors.slice(1),
+      ],
+    };
+    expect(TemplateSchema.safeParse(invalidSuggestionHex).success).toBe(false);
+  });
 });
