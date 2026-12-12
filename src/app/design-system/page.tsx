@@ -6,10 +6,12 @@ import {
   ArrowLeft,
   ArrowsCounterClockwise,
   CaretDown,
+  CheckCircle,
   CloudSlash,
   CreditCard,
   Fire,
   Image as ImageIcon,
+  Info,
   Lightning,
   Link as LinkIcon,
   LinkBreak,
@@ -22,6 +24,8 @@ import {
   SketchLogo,
   Stack,
   Warning,
+  X,
+  XCircle,
 } from "@phosphor-icons/react/dist/ssr";
 import { Panel } from "@/components/ui/panel";
 import {
@@ -104,6 +108,14 @@ function renderServerPhosphorIcon(item: IconInventoryItem): ReactNode {
       return <ArrowCounterClockwise size={size} weight={weight} />;
     case "Warning":
       return <Warning size={size} weight={weight} />;
+    case "CheckCircle":
+      return <CheckCircle size={size} weight={weight} />;
+    case "Info":
+      return <Info size={size} weight={weight} />;
+    case "XCircle":
+      return <XCircle size={size} weight={weight} />;
+    case "X":
+      return <X size={size} weight={weight} />;
     default:
       return null;
   }

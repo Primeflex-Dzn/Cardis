@@ -64,6 +64,25 @@ export const tabsMotionDefaults = {
   labelColorDurationMs: motionDurations.fast,
 } as const;
 
+export const toastMotionDefaults = {
+  maxVisible: 3,
+  enterY: 12,
+  durations: {
+    success: 3000,
+    default: 4000,
+    warning: 7000,
+    error: 0,
+  },
+  contrastDebounceMs: 600,
+} as const;
+
+export const tabPanelMotionDefaults = {
+  slideX: 32,
+  durationMs: motionDurations.base,
+  reducedDurationMs: motionDurations.fast,
+  easing: motionEasings.standard,
+} as const;
+
 export interface MotionTokenSpec {
   category: "Duration" | "Easing" | "Spring";
   name: string;
@@ -138,7 +157,7 @@ export const motionTokenSpecs: MotionTokenSpec[] = [
 ];
 
 export interface MotionPropSpec {
-  component: "FlipCard" | "MagneticCard" | "Tabs";
+  component: "FlipCard" | "MagneticCard" | "Tabs" | "TabsPanels" | "Toast";
   prop: string;
   defaultValue: string;
   notes: string;
@@ -246,6 +265,36 @@ export const motionPropSpecs: MotionPropSpec[] = [
     prop: "labelColorDuration",
     defaultValue: `${tabsMotionDefaults.labelColorDurationMs}ms`,
     notes: "Reads motionDurations.fast for label color transition",
+  },
+  {
+    component: "TabsPanels",
+    prop: "slideX",
+    defaultValue: `${tabPanelMotionDefaults.slideX}px`,
+    notes: "Horizontal enter/exit slide distance derived from tab index delta (--tabs-panel-slide-x)",
+  },
+  {
+    component: "TabsPanels",
+    prop: "duration / easing",
+    defaultValue: `${tabPanelMotionDefaults.durationMs}ms / standard`,
+    notes: "Reads motionDurations.base + motionEasings.standard; crossfade only (fast) under reduced motion",
+  },
+  {
+    component: "Toast",
+    prop: "enterY / maxVisible",
+    defaultValue: `${toastMotionDefaults.enterY}px / ${toastMotionDefaults.maxVisible}`,
+    notes: "Vertical enter/exit slide distance (--toast-enter-y) and stack limit with FIFO queue",
+  },
+  {
+    component: "Toast",
+    prop: "durations (auto-dismiss)",
+    defaultValue: "success 3s / default 4s / warning 7s / error sticky",
+    notes: "Derived duration tokens paused automatically on pointer hover and keyboard focus",
+  },
+  {
+    component: "Toast",
+    prop: "contrastDebounceMs",
+    defaultValue: `${toastMotionDefaults.contrastDebounceMs}ms`,
+    notes: "Wait time after color edits stop before emitting contrast warning toasts (--contrast-toast-debounce)",
   },
 ];
 
