@@ -63,3 +63,17 @@ Verify compliance at any time with:
 ```bash
 pnpm check:ui-hardcoded
 ```
+
+---
+
+## Reading layout from Paper
+When syncing layout values from Paper, always inspect the flex properties in the Paper JSX (`justifyContent`, `alignItems`, `flexDirection`, and `margin: auto`) **before** treating a large numeric `gap` as fixed spacing. Paper frequently serializes auto-distributed spacing (`space-between`) as resolved pixel numbers (`gap: 50`, `gap: 480`, etc.) based on the artboard's current size. Where Paper uses `space-between` (or `margin: auto`), record the layout behavior (`"space-between"`), **not** the resolved pixel number as a spacing token.
+
+### Layout behaviors
+- **Preview panel (`Frame 1171277360`):** `flex-direction: column` with `justify-content: space-between` (vertical; Paper reports a resolved `gap: 50` at 720px height).
+- **Preview top row (`Frame`, `Front | Back` on left, `Download` on right):** `flex-direction: row` with `justify-content: space-between` (horizontal; Paper reports a resolved `gap: 480` at 720px width).
+- **Edit panel (`Frame 1171277359`):** `flex-direction: column` with `justify-content: space-between` and `40px` (`space-10`) minimum gap between the form stack and footer button.
+- **Sidebar (`Frame 1171277221`):** `flex-direction: column` with `justify-content: space-between` (nav links pinned top, user profile pinned bottom).
+- **Workspace top bar (`Frame 1171277366`):** `flex-direction: row` with `justify-content: space-between` (card title/edit button left, `Get pro` + `What's new?` right).
+- **Edit panel header (`Frame 1171277368`):** `flex-direction: row` with `justify-content: space-between` (`Edit card` title left, help icon right).
+- **Toggleable field `Label` rows (`Website`, `Phone Number`, `Email address`):** `flex-direction: row` with `justify-content: space-between` (label left, `Switch` right).
