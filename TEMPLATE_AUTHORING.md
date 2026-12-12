@@ -11,18 +11,28 @@ For app UI tokens, editor chrome, and motion rules, see [DESIGN_SYSTEM.md](file:
 Every template declares an ordered `colors` array of color roles. Do not confuse template **color roles** with app UI design-system tokens.
 
 ### Standard Role Vocabulary
-Prefer the standard role IDs first so user color choices carry over cleanly across templates:
+Prefer the standard role IDs and user-facing labels first so user color choices carry over cleanly and the Colors tab displays consistent names across templates:
 
-| Role ID | Intended Role |
-| --- | --- |
-| `background` | Base card background fill (default target of side backgrounds and link `over`) |
-| `foreground` | Primary readable text, logos, and foreground icons |
-| `accent` | High-emphasis brand highlight, patterns, or focal badges |
-| `foregroundMuted` | Secondary text, subtle dividers, or secondary vector details |
-| `surface` | Elevated panel or container shape fill sitting on `background` |
-| `accentSecondary` | Optional supporting accent color when two distinct accents are needed |
+| Role ID | Standard Label | Intended Role |
+| --- | --- | --- |
+| `background` | `Background Color` | Base card background fill (default target of side backgrounds and link `over`) |
+| `foreground` | `Primary Text` | Primary readable text, logos, and foreground icons |
+| `accent` | `Primary Color` | High-emphasis brand highlight, patterns, or focal badges |
+| `foregroundMuted` | `Secondary Text` | Secondary text, subtle dividers, or secondary vector details |
+| `surface` | `Surface Color` | Elevated panel or container shape fill sitting on `background` |
+| `accentSecondary` | `Secondary Color` | Optional supporting accent color when two distinct accents are needed |
 
 Templates may also declare custom domain-specific role IDs (such as `highlight` or `stroke`) alongside the standard vocabulary.
+
+### Role Suggestions (`suggestions`)
+- Every color role (independent or linked) accepts an optional `suggestions` array of up to **5** `#RGB` or `#RRGGBB` hex colors shown as quick swatches for that role in the Colors tab.
+- `TemplateSchema` validates that `suggestions.length <= 5` and every entry is a valid hex color.
+- When `suggestions` is omitted (as in `moverr-01`), the Colors tab falls back to `DEFAULT_COLOR_SUGGESTIONS` (Paper's 5 preset swatches defined in one place).
+
+### How the Colors Tab Works
+- **Generated from declared roles:** The Colors tab renders one section per declared role in `template.colors` declaration order (never showing sections for undeclared roles). If `template.palettes` is defined, a Palettes row renders at the top.
+- **Linked role behavior:** Linked roles follow their `link.to` target (and `link.over` when `opacity < 1`) dynamically and show a **Link** icon with explanatory tooltip and muted hex input text. Picking a preset swatch, picking via the rainbow popover, or typing a custom hex overrides and unlinks the role (changing the header icon to **LinkBreak**, which calls `resetColor(roleId)` on click to relink).
+- **"Not used" state:** A role is marked `"Not used"` when `isRoleUsed(template, design, roleId)` returns `false` — meaning no side background (`front.background` / `back.background`) and no visible non-QR layer (toggled ON, non-empty text, inside visible stacks) references it directly or through an active link chain. Empty or whitespace-only text layers and toggled-off layers/stacks do not count as active usage (`getRoleDormantUsage` supplies the layer label and `"toggled off"` / `"empty text"` reason shown in the hover & keyboard-focus tooltip). Unused sections dim smoothly while remaining editable.
 
 ### Independent vs. Linked Roles
 Every entry in `colors` has `id`, `label`, optional `group` (for organizing controls in the future Colors panel), and **either** `default` or `link` (never both):

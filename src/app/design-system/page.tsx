@@ -40,6 +40,7 @@ import {
   type IconInventoryItem,
   type TokenStatus,
 } from "@/design-system/tokens";
+import { ColorsTabShowcase } from "./ColorsTabShowcase";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { MotionShowcase } from "./MotionShowcase";
 import { TemplateEngineShowcase } from "./TemplateEngineShowcase";
@@ -421,12 +422,20 @@ export default function DesignSystemPage() {
         </section>
 
         {process.env.NODE_ENV === "development" ? (
-          <section className="flex flex-col gap-4">
-            <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
-              Template engine (Dev fixture)
-            </h2>
-            <TemplateEngineShowcase />
-          </section>
+          <>
+            <section className="flex flex-col gap-4">
+              <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+                Template engine (Dev fixture)
+              </h2>
+              <TemplateEngineShowcase />
+            </section>
+            <section className="flex flex-col gap-4">
+              <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+                Colors tab showcase (Dev fixture)
+              </h2>
+              <ColorsTabShowcase />
+            </section>
+          </>
         ) : null}
       </div>
     </main>

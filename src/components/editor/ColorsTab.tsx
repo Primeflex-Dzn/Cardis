@@ -15,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
   TooltipContent,
@@ -39,6 +40,7 @@ import type {
   ColorRole,
   ColorRoleId,
   HexColor,
+  Layer,
   Template,
   TemplatePalette,
 } from "@/lib/template-schema";
@@ -599,6 +601,7 @@ export function ColorsTab({ template }: ColorsTabProps) {
   const setColor = useDesignStore((state) => state.setColor);
   const resetColor = useDesignStore((state) => state.resetColor);
   const applyPalette = useDesignStore((state) => state.applyPalette);
+  const setVisibility = useDesignStore((state) => state.setVisibility);
 
   const resolvedColors = useMemo(
     () => resolveColors(template, design),
@@ -662,6 +665,85 @@ export function ColorsTab({ template }: ColorsTabProps) {
           />
         );
       })}
+
+      {process.env.NODE_ENV === "development" ? (
+        <DevLayerVisibilityControls
+          template={template}
+          visibility={design.visibility}
+          onToggle={(layerId, visible) => setVisibility(layerId, visible)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+interface ToggleableNonTextLayerItem {
+  layer: Layer;
+  side: "front" | "back";
+}
+
+function collectToggleableNonTextLayers(
+  layers: Layer[],
+  side: "front" | "back",
+  acc: ToggleableNonTextLayerItem[]
+): void {
+  for (const layer of layers) {
+    if (layer.type !== "text" && layer.toggleable) {
+      acc.push({ layer, side });
+    }
+    if (layer.type === "stack") {
+      collectToggleableNonTextLayers(layer.children, side, acc);
+    }
+  }
+}
+
+function DevLayerVisibilityControls({
+  template,
+  visibility,
+  onToggle,
+}: {
+  template: Template;
+  visibility: Partial<Record<string, boolean>>;
+  onToggle: (layerId: string, visible: boolean) => void;
+}) {
+  const items: ToggleableNonTextLayerItem[] = [];
+  collectToggleableNonTextLayers(template.sides.front.layers, "front", items);
+  collectToggleableNonTextLayers(template.sides.back.layers, "back", items);
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div
+      data-testid="dev-layers-section"
+      className="flex flex-col gap-2 rounded-lg border border-border bg-surface-subtle p-3"
+    >
+      <span className="text-xs leading-4 font-medium tracking-[-0.2px] text-text-muted">
+        Dev: layers
+      </span>
+      <div className="flex flex-col gap-2">
+        {items.map(({ layer, side }) => {
+          const checked = visibility[layer.id] ?? layer.visible;
+          return (
+            <div
+              key={`${side}:${layer.id}`}
+              className="flex items-center justify-between gap-2"
+            >
+              <span className="text-xs leading-4 text-text">
+                {layer.label}
+              </span>
+              <Switch
+                size="sm"
+                data-testid={`dev-layer-switch-${layer.id}`}
+                checked={checked}
+                onCheckedChange={(next) => onToggle(layer.id, next)}
+                aria-label={`Dev toggle ${layer.label}`}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
