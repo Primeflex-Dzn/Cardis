@@ -79,6 +79,8 @@ const baseLayerFields = {
   label: z.string().min(1),
   visible: z.boolean(),
   toggleable: z.boolean(),
+  decorative: z.boolean().optional(),
+  contrastAgainst: ColorRoleIdSchema.optional(),
 };
 
 export const TextLayerSchema = z.object({
@@ -146,6 +148,8 @@ export interface StackLayer {
   label: string;
   visible: boolean;
   toggleable: boolean;
+  decorative?: boolean;
+  contrastAgainst?: ColorRoleId;
   type: "stack";
   direction: StackDirection;
   gap: number;
@@ -202,6 +206,13 @@ export const SideSchema = z.object({
 });
 export type Side = z.infer<typeof SideSchema>;
 
+export const TemplatePaletteSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  colors: z.record(ColorRoleIdSchema, HexColorSchema),
+});
+export type TemplatePalette = z.infer<typeof TemplatePaletteSchema>;
+
 const MAX_COLOR_LINK_DEPTH = 3;
 
 function validateLayerRoleRefs(
@@ -212,6 +223,13 @@ function validateLayerRoleRefs(
 ): void {
   layers.forEach((layer, idx) => {
     const layerPath = [...pathPrefix, idx];
+    if (layer.contrastAgainst !== undefined && !roleIds.has(layer.contrastAgainst)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [...layerPath, "contrastAgainst"],
+        message: `Layer "${layer.id}" contrastAgainst references undeclared color role "${layer.contrastAgainst}"`,
+      });
+    }
     switch (layer.type) {
       case "text":
         if (!roleIds.has(layer.color)) {
@@ -311,6 +329,7 @@ export const TemplateSchema = z
     }),
     cornerRadius: z.number().min(0),
     colors: z.array(ColorRoleSchema).min(1),
+    palettes: z.array(TemplatePaletteSchema).optional(),
     sides: z.object({
       front: SideSchema,
       back: SideSchema,
@@ -439,6 +458,45 @@ export const TemplateSchema = z
         ["sides", sideName, "layers"],
         ctx
       );
+    }
+
+    if (template.palettes !== undefined) {
+      const paletteIds = new Set<string>();
+      const independentRoleIds = template.colors
+        .filter((role) => "default" in role)
+        .map((role) => role.id);
+
+      template.palettes.forEach((palette, pIdx) => {
+        if (paletteIds.has(palette.id)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["palettes", pIdx, "id"],
+            message: `Duplicate palette id "${palette.id}"`,
+          });
+        } else {
+          paletteIds.add(palette.id);
+        }
+
+        for (const roleId of Object.keys(palette.colors)) {
+          if (!roleIds.has(roleId)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["palettes", pIdx, "colors", roleId],
+              message: `Palette "${palette.id}" references undeclared color role "${roleId}"`,
+            });
+          }
+        }
+
+        for (const reqRoleId of independentRoleIds) {
+          if (palette.colors[reqRoleId] === undefined) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["palettes", pIdx, "colors", reqRoleId],
+              message: `Palette "${palette.id}" must define independent role "${reqRoleId}"`,
+            });
+          }
+        }
+      });
     }
   });
 export type Template = z.infer<typeof TemplateSchema>;

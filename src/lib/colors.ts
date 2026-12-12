@@ -24,12 +24,21 @@ export const STANDARD_COLOR_ROLES = [
 ] as const;
 
 export const MAX_COLOR_LINK_DEPTH = 3;
+export const CONTRAST_MIN_RATIO = 3;
 
 export type ColorRoleState = "default" | "linked" | "custom";
 
 export interface RoleUsageEntry {
   layerId: string;
   side: "front" | "back";
+}
+
+export interface ContrastIssue {
+  layerId: string;
+  side: "front" | "back";
+  roleId: ColorRoleId;
+  against: ColorRoleId;
+  ratio: number;
 }
 
 /**
@@ -377,4 +386,177 @@ export function isRoleUsed(
     (depsMap.get(frontBg)?.has(roleId) ?? false) ||
     (depsMap.get(backBg)?.has(roleId) ?? false)
   );
+}
+
+function linearizeChannel(channelByte: number): number {
+  const srgb = channelByte / 255;
+  return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+}
+
+/**
+ * Computes WCAG 2.1 relative luminance in `[0, 1]` for a `#RGB` or `#RRGGBB` color.
+ */
+export function getRelativeLuminance(hex: HexColor): number {
+  const [r, g, b] = hexToRgb(hex);
+  return (
+    0.2126 * linearizeChannel(r) +
+    0.7152 * linearizeChannel(g) +
+    0.0722 * linearizeChannel(b)
+  );
+}
+
+/**
+ * Computes WCAG 2.1 contrast ratio in `[1, 21]` between two hex colors.
+ */
+export function getContrastRatio(hexA: HexColor, hexB: HexColor): number {
+  const lumA = getRelativeLuminance(hexA);
+  const lumB = getRelativeLuminance(hexB);
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function getContrastTargetRoles(layer: Layer): ColorRoleId[] {
+  switch (layer.type) {
+    case "text":
+      return [layer.color];
+    case "artwork": {
+      const roles = new Set<ColorRoleId>();
+      if (layer.tint !== undefined) {
+        roles.add(layer.tint);
+      }
+      if (layer.tints !== undefined) {
+        for (const roleId of Object.values(layer.tints)) {
+          roles.add(roleId);
+        }
+      }
+      return [...roles];
+    }
+    case "shape":
+      return layer.fill !== undefined ? [layer.fill] : [];
+    case "qr":
+    case "stack":
+      return [];
+  }
+}
+
+function collectContrastIssues(
+  layers: Layer[],
+  side: "front" | "back",
+  defaultAgainst: ColorRoleId,
+  resolvedColors: ResolvedColors,
+  threshold: number,
+  issues: ContrastIssue[]
+): void {
+  for (const layer of layers) {
+    if (!isLayerVisibleForUsage(layer) || layer.decorative === true) {
+      continue;
+    }
+
+    const against = layer.contrastAgainst ?? defaultAgainst;
+    if (layer.type === "stack") {
+      collectContrastIssues(
+        layer.children,
+        side,
+        against,
+        resolvedColors,
+        threshold,
+        issues
+      );
+      continue;
+    }
+
+    const againstHex = resolvedColors[against];
+    if (!againstHex) continue;
+
+    for (const roleId of getContrastTargetRoles(layer)) {
+      const fgHex = resolvedColors[roleId];
+      if (!fgHex) continue;
+
+      const ratio = getContrastRatio(fgHex, againstHex);
+      if (ratio < threshold) {
+        issues.push({
+          layerId: layer.id,
+          side,
+          roleId,
+          against,
+          ratio,
+        });
+      }
+    }
+  }
+}
+
+/**
+ * Checks every visible, non-decorative text layer, tinted artwork, and filled
+ * shape across both sides against its `contrastAgainst` role (defaulting to
+ * the side background) and returns issues below `threshold` (default 3:1).
+ * QR layers and `decorative: true` layers are excluded.
+ */
+export function getContrastIssues(
+  template: Template,
+  design: CardDesign,
+  threshold: number = CONTRAST_MIN_RATIO
+): ContrastIssue[] {
+  const resolved = resolveCard(template, design);
+  const issues: ContrastIssue[] = [];
+
+  collectContrastIssues(
+    resolved.sides.front.layers,
+    "front",
+    resolved.sides.front.background,
+    resolved.resolvedColors,
+    threshold,
+    issues
+  );
+  collectContrastIssues(
+    resolved.sides.back.layers,
+    "back",
+    resolved.sides.back.background,
+    resolved.resolvedColors,
+    threshold,
+    issues
+  );
+
+  return issues;
+}
+
+/**
+ * Resolves all template color roles using the specified template palette.
+ */
+export function resolvePaletteColors(
+  template: Template,
+  paletteId: string
+): ResolvedColors | null {
+  const palette = template.palettes?.find((item) => item.id === paletteId);
+  if (!palette) {
+    return null;
+  }
+  return resolveColors(template, { colors: palette.colors });
+}
+
+/**
+ * Returns the ID of the first template palette whose resolved colors equal
+ * the current design's resolved colors across every declared role, or `null`.
+ */
+export function getActivePalette(
+  template: Template,
+  design: Pick<CardDesign, "colors">
+): string | null {
+  if (!template.palettes || template.palettes.length === 0) {
+    return null;
+  }
+
+  const current = resolveColors(template, design);
+  for (const palette of template.palettes) {
+    const paletteResolved = resolveColors(template, { colors: palette.colors });
+    const matchesAll = template.colors.every(
+      (role) => current[role.id] === paletteResolved[role.id]
+    );
+    if (matchesAll) {
+      return palette.id;
+    }
+  }
+
+  return null;
 }

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { normalizeHex } from "@/lib/colors";
+import { normalizeHex, resolveColors } from "@/lib/colors";
 import { clearDesign, loadDesign, saveDesign } from "@/lib/design-storage";
 import type { CardDesign, ColorRoleId, HexColor } from "@/lib/template-schema";
 import {
@@ -22,6 +22,7 @@ export interface DesignStore {
   setColor: (roleId: ColorRoleId, hex: string) => void;
   resetColor: (roleId: ColorRoleId) => void;
   resetAllColors: () => void;
+  applyPalette: (paletteId: string) => void;
   setTemplate: (templateId: string) => void;
   setActiveSide: (side: CardSide) => void;
   hydrate: () => Promise<void>;
@@ -259,6 +260,67 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
 
     if (!changed) {
       return;
+    }
+
+    hasLocalMutation = true;
+    set({
+      design: {
+        ...design,
+        colors: nextColors,
+      },
+    });
+    scheduleAutosave(get, set);
+  },
+
+  applyPalette: (paletteId) => {
+    const { templateId, design } = get();
+    const template = getTemplate(templateId);
+    const palette = template?.palettes?.find((item) => item.id === paletteId);
+    if (!template || !palette) {
+      return;
+    }
+
+    const declaredIds = new Set(template.colors.map((role) => role.id));
+    const nextColors: Partial<Record<ColorRoleId, HexColor>> = {};
+
+    // Preserve overrides for undeclared foreign template keys
+    for (const [roleId, val] of Object.entries(design.colors)) {
+      if (!declaredIds.has(roleId) && val !== undefined) {
+        nextColors[roleId] = val;
+      }
+    }
+
+    // Build base independent overrides from the palette first
+    const baseOverrides: Partial<Record<ColorRoleId, HexColor>> = {};
+    for (const role of template.colors) {
+      if ("default" in role) {
+        const rawHex = palette.colors[role.id];
+        const normalized = rawHex ? normalizeHex(rawHex) : null;
+        if (normalized !== null) {
+          baseOverrides[role.id] = normalized;
+          if (normalized !== normalizeHex(role.default)) {
+            nextColors[role.id] = normalized;
+          }
+        }
+      }
+    }
+
+    // Linked roles defined explicitly in the palette become unlinked only if needed;
+    // linked roles omitted by the palette remain linked (absent from nextColors).
+    const linkedResolvedUnderPalette = resolveColors(template, {
+      colors: baseOverrides,
+    });
+    for (const role of template.colors) {
+      if ("link" in role) {
+        const rawHex = palette.colors[role.id];
+        const normalized = rawHex ? normalizeHex(rawHex) : null;
+        if (
+          normalized !== null &&
+          normalized !== linkedResolvedUnderPalette[role.id]
+        ) {
+          nextColors[role.id] = normalized;
+        }
+      }
     }
 
     hasLocalMutation = true;

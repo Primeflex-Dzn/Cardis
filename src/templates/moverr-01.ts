@@ -25,6 +25,7 @@ export const moverr01Template: Template = TemplateSchema.parse({
           tint: "accent",
           visible: true,
           toggleable: true,
+          decorative: true,
           replaceable: {
             fit: "cover",
             box: { x: 0, y: 0, width: 595, height: 340 },
