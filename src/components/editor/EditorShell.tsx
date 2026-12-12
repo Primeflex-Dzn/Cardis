@@ -12,6 +12,7 @@ import {
   Question,
 } from "@phosphor-icons/react";
 import { ScaledCard } from "@/components/card/CardRenderer";
+import { ColorsTab } from "@/components/editor/ColorsTab";
 import { EditorSidebar } from "@/components/editor/EditorSidebar";
 import { EditorTopBar } from "@/components/editor/EditorTopBar";
 import { InformationTab } from "@/components/editor/InformationTab";
@@ -138,9 +139,12 @@ export function EditorShell() {
 
                 <TabsContent
                   value="colors"
-                  className="min-h-0 flex-1 overflow-y-auto pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]"
+                  data-testid="editor-colors-scroll"
+                  className="thin-scrollbar -my-1 min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto px-[var(--panel-padding)] py-1"
                 >
-                  <p className="py-6 text-sm text-text-muted">Coming soon</p>
+                  <div className="w-full max-w-[var(--edit-panel-content-width)]">
+                    <ColorsTab template={template} />
+                  </div>
                 </TabsContent>
 
                 <TabsContent
