@@ -4,7 +4,6 @@ import * as React from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type TabValue = TabsPrimitive.Root.Props["value"];
 type TabsVariant = VariantProps<typeof tabsListVariants>["variant"];
@@ -13,10 +12,10 @@ const TabsValueContext = React.createContext<TabValue>(undefined);
 
 const TabsListContext = React.createContext<{
   variant: TabsVariant;
-  collapseInactive: boolean;
+  iconOnActiveOnly: boolean;
 }>({
   variant: "pills",
-  collapseInactive: false,
+  iconOnActiveOnly: false,
 });
 
 function Tabs({
@@ -77,24 +76,24 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "pills",
-  collapseInactive = false,
+  iconOnActiveOnly = false,
   ...props
 }: TabsPrimitive.List.Props &
   VariantProps<typeof tabsListVariants> & {
-    collapseInactive?: boolean;
+    iconOnActiveOnly?: boolean;
   }) {
   return (
     <TabsListContext.Provider
       value={{
         variant,
-        collapseInactive: Boolean(collapseInactive && variant === "pills"),
+        iconOnActiveOnly: Boolean(iconOnActiveOnly && variant === "pills"),
       }}
     >
       <TabsPrimitive.List
         data-slot="tabs-list"
         data-variant={variant}
-        data-collapse-inactive={
-          collapseInactive && variant === "pills" ? "true" : undefined
+        data-icon-on-active-only={
+          iconOnActiveOnly && variant === "pills" ? "true" : undefined
         }
         className={cn(tabsListVariants({ variant }), className)}
         {...props}
@@ -118,33 +117,25 @@ function TabsTrigger({
   const activeValue = React.useContext(TabsValueContext);
   const listContext = React.useContext(TabsListContext);
 
-  if (listContext.collapseInactive && label !== undefined) {
+  if (listContext.iconOnActiveOnly && label !== undefined) {
     const isSelected = activeValue === props.value;
 
-    const tabElement = (
+    return (
       <TabsPrimitive.Tab
         data-slot="tabs-trigger"
-        data-collapsed={isSelected ? "false" : "true"}
-        aria-label={isSelected ? undefined : label}
+        data-icon-visible={isSelected ? "true" : "false"}
         className={cn(
-          "relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+          "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-pill px-4 py-1.5 text-[13px] leading-5 font-medium tracking-[-0.2px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
           isSelected
-            ? "h-8 gap-1 rounded-pill bg-surface-muted px-4 py-1.5 text-[13px] leading-5 tracking-[-0.2px] text-text"
-            : "size-8 rounded-pill p-0 text-text-muted hover:text-text",
+            ? "gap-1 bg-surface-muted text-text"
+            : "text-text-muted hover:text-text",
           className
         )}
         {...props}
       >
-        {icon}
-        {isSelected ? <span>{label}</span> : null}
+        {isSelected ? icon : null}
+        <span>{label}</span>
       </TabsPrimitive.Tab>
-    );
-
-    return (
-      <Tooltip disabled={isSelected}>
-        <TooltipTrigger delay={0} render={tabElement} />
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
     );
   }
 

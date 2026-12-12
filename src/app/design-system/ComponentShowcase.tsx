@@ -187,7 +187,7 @@ export function ComponentShowcase() {
               <Tabs defaultValue="information">
                 <TabsList
                   variant="pills"
-                  collapseInactive
+                  iconOnActiveOnly
                   data-testid="ds-panel-tabs"
                 >
                   <TabsTrigger

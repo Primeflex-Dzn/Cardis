@@ -73,7 +73,7 @@ export function EditorShell() {
               >
                 <TabsList
                   variant="pills"
-                  collapseInactive
+                  iconOnActiveOnly
                   data-testid="editor-panel-tabs"
                 >
                   <TabsTrigger
