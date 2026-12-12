@@ -1,10 +1,29 @@
 "use client";
 
+import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn } from "cn";
+import { useTabPanelPresent } from "@/components/ui/tabs";
 
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+function Popover({ actionsRef, ...props }: PopoverPrimitive.Root.Props) {
+  const internalActionsRef =
+    React.useRef<PopoverPrimitive.Root.Actions | null>(null);
+  const resolvedActionsRef = actionsRef ?? internalActionsRef;
+  const isPanelPresent = useTabPanelPresent();
+
+  React.useEffect(() => {
+    if (!isPanelPresent) {
+      resolvedActionsRef.current?.close();
+    }
+  }, [isPanelPresent, resolvedActionsRef]);
+
+  return (
+    <PopoverPrimitive.Root
+      data-slot="popover"
+      actionsRef={resolvedActionsRef}
+      {...props}
+    />
+  );
 }
 
 function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {

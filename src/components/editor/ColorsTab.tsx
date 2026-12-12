@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
+import { useTabPanelPresent } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import {
   Tooltip,
@@ -256,7 +257,10 @@ export function ColorRoleSection({
     [contrastNotices]
   );
 
+  const isPanelPresent = useTabPanelPresent();
+
   const showNotUsedTooltip =
+    isPanelPresent &&
     !isUsed &&
     !popoverOpen &&
     !headerTooltipOpen &&

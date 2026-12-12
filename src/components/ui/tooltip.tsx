@@ -1,7 +1,9 @@
 "use client";
 
+import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { cn } from "cn";
+import { useTabPanelPresent } from "@/components/ui/tabs";
 
 function TooltipProvider({
   delay = 0,
@@ -16,8 +18,25 @@ function TooltipProvider({
   );
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+function Tooltip({ actionsRef, ...props }: TooltipPrimitive.Root.Props) {
+  const internalActionsRef =
+    React.useRef<TooltipPrimitive.Root.Actions | null>(null);
+  const resolvedActionsRef = actionsRef ?? internalActionsRef;
+  const isPanelPresent = useTabPanelPresent();
+
+  React.useEffect(() => {
+    if (!isPanelPresent) {
+      resolvedActionsRef.current?.close();
+    }
+  }, [isPanelPresent, resolvedActionsRef]);
+
+  return (
+    <TooltipPrimitive.Root
+      data-slot="tooltip"
+      actionsRef={resolvedActionsRef}
+      {...props}
+    />
+  );
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {

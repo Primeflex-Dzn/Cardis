@@ -3,10 +3,13 @@
 import * as React from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useIsPresent } from "motion/react";
 import { cn } from "cn";
 import {
+  motionDurationsSec,
   resolveSpring,
+  scaleDuration,
+  tabPanelMotionDefaults,
   tabsMotionDefaults,
   useMotionTimeScale,
   usePrefersReducedMotion,
@@ -32,6 +35,13 @@ const TabsListContext = React.createContext<{
   variant: "pills",
   iconOnActiveOnly: false,
 });
+
+const TabsPanelsContext = React.createContext(false);
+const TabPanelPresenceContext = React.createContext(true);
+
+export function useTabPanelPresent(): boolean {
+  return React.useContext(TabPanelPresenceContext);
+}
 
 function Tabs({
   className,
@@ -263,14 +273,210 @@ function TabsTrigger({
   );
 }
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+function TabsContent({
+  className,
+  keepMounted,
+  hidden,
+  ...props
+}: TabsPrimitive.Panel.Props) {
+  const isInsideTabsPanels = React.useContext(TabsPanelsContext);
+
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
+      keepMounted={isInsideTabsPanels ? true : keepMounted}
+      hidden={isInsideTabsPanels ? false : hidden}
       className={cn("flex-1 text-sm outline-none", className)}
       {...props}
     />
   );
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };
+const tabPanelVariants = {
+  enter: ({
+    direction,
+    slideX,
+    prefersReducedMotion,
+  }: {
+    direction: number;
+    slideX: number;
+    prefersReducedMotion: boolean;
+  }) =>
+    prefersReducedMotion || direction === 0
+      ? { opacity: 0, x: 0 }
+      : { opacity: 0, x: direction * slideX },
+  center: { opacity: 1, x: 0 },
+  exit: ({
+    direction,
+    slideX,
+    prefersReducedMotion,
+  }: {
+    direction: number;
+    slideX: number;
+    prefersReducedMotion: boolean;
+  }) =>
+    prefersReducedMotion || direction === 0
+      ? { opacity: 0, x: 0 }
+      : { opacity: 0, x: -direction * slideX },
+};
+
+interface AnimatedTabPanelProps {
+  direction: number;
+  slideX: number;
+  durationSec: number;
+  prefersReducedMotion: boolean;
+  children: React.ReactNode;
+}
+
+function AnimatedTabPanel({
+  direction,
+  slideX,
+  durationSec,
+  prefersReducedMotion,
+  children,
+}: AnimatedTabPanelProps) {
+  const isPresent = useIsPresent();
+
+  return (
+    <motion.div
+      data-slot="tabs-panel-motion"
+      data-present={isPresent ? "true" : "false"}
+      aria-hidden={!isPresent ? true : undefined}
+      inert={!isPresent ? true : undefined}
+      custom={{ direction, slideX, prefersReducedMotion }}
+      variants={tabPanelVariants}
+      initial="enter"
+      animate="center"
+      exit="exit"
+      transition={{
+        duration: durationSec,
+        ease: tabPanelMotionDefaults.easing,
+      }}
+      className={cn(
+        "w-full",
+        !isPresent && "pointer-events-none absolute inset-x-0 top-0"
+      )}
+    >
+      <TabPanelPresenceContext.Provider value={isPresent}>
+        {children}
+      </TabPanelPresenceContext.Provider>
+    </motion.div>
+  );
+}
+
+export interface TabsPanelsProps {
+  className?: string;
+  scrollContainerRef?: React.RefObject<HTMLElement | null>;
+  children: React.ReactNode;
+}
+
+function TabsPanels({
+  className,
+  scrollContainerRef,
+  children,
+}: TabsPanelsProps) {
+  const { activeValue } = React.useContext(TabsContext);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const timeScale = useMotionTimeScale();
+
+  const panelElements = React.useMemo(
+    () =>
+      React.Children.toArray(children).filter((child): child is React.ReactElement<{ value?: TabValue }> =>
+        React.isValidElement(child)
+      ),
+    [children]
+  );
+
+  const orderedValues = panelElements.map((child) => child.props.value);
+  const activePanel =
+    panelElements.find((child) => child.props.value === activeValue) ?? null;
+
+  const [transitionState, setTransitionState] = React.useState<{
+    value: TabValue;
+    direction: number;
+    isTransitioning: boolean;
+  }>({
+    value: activeValue,
+    direction: 0,
+    isTransitioning: false,
+  });
+
+  if (activeValue !== transitionState.value) {
+    const prevIndex = orderedValues.indexOf(transitionState.value);
+    const nextIndex = orderedValues.indexOf(activeValue);
+    const nextDirection =
+      prevIndex !== -1 && nextIndex !== -1 && prevIndex !== nextIndex
+        ? nextIndex > prevIndex
+          ? 1
+          : -1
+        : 0;
+    setTransitionState({
+      value: activeValue,
+      direction: nextDirection,
+      isTransitioning: nextDirection !== 0,
+    });
+  }
+
+  React.useLayoutEffect(() => {
+    const scroller = scrollContainerRef?.current;
+    if (scroller) {
+      scroller.scrollTo(0, 0);
+    }
+  }, [activeValue, scrollContainerRef]);
+
+  const baseSeconds = prefersReducedMotion
+    ? tabPanelMotionDefaults.reducedDurationMs / 1000
+    : motionDurationsSec.base;
+  const durationSec = scaleDuration(baseSeconds, timeScale);
+
+  const customPayload = {
+    direction: transitionState.direction,
+    slideX: tabPanelMotionDefaults.slideX,
+    prefersReducedMotion,
+  };
+
+  return (
+    <TabsPanelsContext.Provider value={true}>
+      <div
+        data-slot="tabs-panels"
+        data-direction={transitionState.direction}
+        data-transitioning={
+          transitionState.isTransitioning ? "true" : undefined
+        }
+        className={cn(
+          "relative w-full",
+          transitionState.isTransitioning
+            ? "overflow-x-clip"
+            : "overflow-visible",
+          className
+        )}
+      >
+        <div className="relative w-full">
+          <AnimatePresence
+            initial={false}
+            custom={customPayload}
+            onExitComplete={() => {
+              setTransitionState((prev) =>
+                prev.isTransitioning ? { ...prev, isTransitioning: false } : prev
+              );
+            }}
+          >
+            {activePanel ? (
+              <AnimatedTabPanel
+                key={String(activeValue ?? "__active__")}
+                direction={transitionState.direction}
+                slideX={tabPanelMotionDefaults.slideX}
+                durationSec={durationSec}
+                prefersReducedMotion={prefersReducedMotion}
+              >
+                {activePanel}
+              </AnimatedTabPanel>
+            ) : null}
+          </AnimatePresence>
+        </div>
+      </div>
+    </TabsPanelsContext.Provider>
+  );
+}
+
+export { Tabs, TabsList, TabsTrigger, TabsContent, TabsPanels, tabsListVariants };

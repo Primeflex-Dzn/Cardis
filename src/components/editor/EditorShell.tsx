@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   AddressBook,
   ArrowsCounterClockwise,
@@ -21,11 +21,18 @@ import { Button } from "@/components/ui/button";
 import { FlipCard } from "@/components/ui/flip-card";
 import { MagneticCard } from "@/components/ui/magnetic-card";
 import { Panel } from "@/components/ui/panel";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsPanels,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { useDesignStore } from "@/store/design-store";
 import { DEFAULT_TEMPLATE_ID, getTemplate, templates } from "@/templates";
 
 export function EditorShell() {
+  const formScrollRef = useRef<HTMLDivElement>(null);
   const templateId = useDesignStore((state) => state.templateId);
   const design = useDesignStore((state) => state.design);
   const activeSide = useDesignStore((state) => state.activeSide);
@@ -127,39 +134,40 @@ export function EditorShell() {
                   </div>
                 </div>
 
-                <TabsContent
-                  value="information"
+                <div
+                  ref={formScrollRef}
                   data-testid="editor-form-scroll"
-                  className="thin-scrollbar -my-1 min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto px-[var(--panel-padding)] py-1"
+                  className="thin-scrollbar -my-1 min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto py-1"
                 >
-                  <div className="w-full max-w-[var(--edit-panel-content-width)]">
-                    <InformationTab template={template} />
-                  </div>
-                </TabsContent>
+                  <TabsPanels
+                    scrollContainerRef={formScrollRef}
+                    className="px-[var(--panel-padding)]"
+                  >
+                    <TabsContent value="information">
+                      <div className="w-full max-w-[var(--edit-panel-content-width)]">
+                        <InformationTab template={template} />
+                      </div>
+                    </TabsContent>
 
-                <TabsContent
-                  value="colors"
-                  data-testid="editor-colors-scroll"
-                  className="thin-scrollbar -my-1 min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto px-[var(--panel-padding)] py-1"
-                >
-                  <div className="w-full max-w-[var(--edit-panel-content-width)]">
-                    <ColorsTab template={template} />
-                  </div>
-                </TabsContent>
+                    <TabsContent value="colors">
+                      <div className="w-full max-w-[var(--edit-panel-content-width)]">
+                        <ColorsTab template={template} />
+                      </div>
+                    </TabsContent>
 
-                <TabsContent
-                  value="upload"
-                  className="min-h-0 flex-1 overflow-y-auto pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]"
-                >
-                  <p className="py-6 text-sm text-text-muted">Coming soon</p>
-                </TabsContent>
+                    <TabsContent value="upload">
+                      <div className="w-full max-w-[var(--edit-panel-content-width)]">
+                        <p className="py-6 text-sm text-text-muted">Coming soon</p>
+                      </div>
+                    </TabsContent>
 
-                <TabsContent
-                  value="qr"
-                  className="min-h-0 flex-1 overflow-y-auto pl-[var(--panel-padding)] pr-[calc(var(--panel-padding)+var(--edit-panel-scrollbar-width))]"
-                >
-                  <p className="py-6 text-sm text-text-muted">Coming soon</p>
-                </TabsContent>
+                    <TabsContent value="qr">
+                      <div className="w-full max-w-[var(--edit-panel-content-width)]">
+                        <p className="py-6 text-sm text-text-muted">Coming soon</p>
+                      </div>
+                    </TabsContent>
+                  </TabsPanels>
+                </div>
               </Tabs>
             </div>
 
