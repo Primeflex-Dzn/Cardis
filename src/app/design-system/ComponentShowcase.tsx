@@ -7,7 +7,6 @@ import {
   CloudSlash,
   Fire,
   Image as ImageIcon,
-  Info,
   PaintBrush,
   PenNib,
   PencilSimpleLine,
@@ -328,15 +327,11 @@ export function ComponentShowcase() {
         </Panel>
         <Panel variant="subtle" className="flex flex-col gap-2 border border-border">
           <span className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
-            Panel (subtle) &amp; Info Note
+            Panel (subtle)
           </span>
-          <div className="flex items-center gap-2 text-xs leading-4 tracking-[-0.2px] text-text-muted">
-            <Info size={16} weight="bold" className="shrink-0" />
-            <span>
-              Card size measures accurately to industry standard (2.12in by
-              3.16in)
-            </span>
-          </div>
+          <p className="text-xs leading-4 tracking-[-0.2px] text-text-muted">
+            Subtle workspace backdrop (`bg-surface-subtle`, `rounded-xl`, `p-4`).
+          </p>
         </Panel>
       </div>
     </div>

@@ -6,7 +6,6 @@ import {
   ArrowsCounterClockwise,
   CloudSlash,
   Image as ImageIcon,
-  Info,
   PaintBrush,
   PenNib,
   QrCode,
@@ -95,9 +94,11 @@ export function EditorShell() {
 
                 <TabsContent
                   value="information"
-                  className="-mx-1 -my-1 min-h-0 flex-1 overflow-y-auto px-1 py-1"
+                  className="thin-scrollbar -my-1 -mr-[var(--panel-padding)] -ml-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto py-1 pl-1"
                 >
-                  <InformationTab template={template} />
+                  <div className="w-[calc(var(--edit-panel-width)-var(--panel-padding)*2)]">
+                    <InformationTab template={template} />
+                  </div>
                 </TabsContent>
 
                 <TabsContent
@@ -178,29 +179,19 @@ export function EditorShell() {
               />
             </div>
 
-            <div className="flex flex-col items-center gap-10">
-              <Button
-                variant="secondary"
-                type="button"
-                leftIcon={
-                  <ArrowsCounterClockwise
-                    size={16}
-                    weight="bold"
-                    aria-hidden="true"
-                  />
-                }
-              >
-                Change card
-              </Button>
-
-              <div className="flex flex-col items-center gap-2 text-center text-xs leading-4 tracking-[-0.2px] text-text-muted">
-                <Info size={16} weight="bold" aria-hidden="true" />
-                <span>
-                  Card size measures accurately to industry standard (3.5in by
-                  2in)
-                </span>
-              </div>
-            </div>
+            <Button
+              variant="secondary"
+              type="button"
+              leftIcon={
+                <ArrowsCounterClockwise
+                  size={16}
+                  weight="bold"
+                  aria-hidden="true"
+                />
+              }
+            >
+              Change card
+            </Button>
           </Panel>
         </div>
       </div>

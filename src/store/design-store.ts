@@ -98,7 +98,7 @@ function scheduleAutosave(
 export const useDesignStore = create<DesignStore>((set, get) => ({
   templateId: DEFAULT_TEMPLATE_ID,
   design: createEmptyDesign(DEFAULT_TEMPLATE_ID),
-  activeSide: "back",
+  activeSide: "front",
   saveStatus: "idle",
 
   setText: (layerId, value) => {
@@ -200,6 +200,7 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     const templateId = get().templateId;
     set({
       design: createEmptyDesign(templateId),
+      activeSide: "front",
       saveStatus: "idle",
     });
 

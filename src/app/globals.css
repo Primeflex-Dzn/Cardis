@@ -50,7 +50,7 @@
   --border-swatch-width: 2px;
 
   /* Layout tokens */
-  --sidebar-width: 240px;
+  --sidebar-width: 220px;
   --edit-panel-width: 400px;
   --preview-panel-width: 752px;
   --topbar-height: 32px;
@@ -153,5 +153,29 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: var(--space-1-5);
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--surface-disabled);
+  border-radius: var(--radius-pill);
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-muted);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-disabled) transparent;
   }
 }

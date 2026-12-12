@@ -9,7 +9,6 @@ import {
   CreditCard,
   Fire,
   Image as ImageIcon,
-  Info,
   Lightning,
   PaintBrush,
   PenNib,
@@ -89,8 +88,6 @@ function renderServerPhosphorIcon(item: IconInventoryItem): ReactNode {
       return <CaretDown size={size} weight={weight} />;
     case "ArrowsCounterClockwise":
       return <ArrowsCounterClockwise size={size} weight={weight} />;
-    case "Info":
-      return <Info size={size} weight={weight} />;
     default:
       return null;
   }
