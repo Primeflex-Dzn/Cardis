@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { resolveCard } from "@/lib/resolve-card";
 import type {
   CardDesign,
@@ -132,35 +132,14 @@ export function ScaledCard({
   side,
   className,
 }: ScaledCardProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState<number>(1);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const updateScale = () => {
-      const width = el.clientWidth;
-      if (width > 0) {
-        setScale(width / template.size.width);
-      }
-    };
-
-    updateScale();
-    const observer = new ResizeObserver(updateScale);
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, [template.size.width]);
-
   return (
     <div
-      ref={containerRef}
       data-scaled-card-side={side}
       className={className}
       style={{
+        containerType: "inline-size",
         width: "100%",
-        height: `${template.size.height * scale}px`,
+        aspectRatio: `${template.size.width} / ${template.size.height}`,
         overflow: "hidden",
         position: "relative",
       }}
@@ -169,7 +148,7 @@ export function ScaledCard({
         style={{
           width: `${template.size.width}px`,
           height: `${template.size.height}px`,
-          transform: `scale(${scale})`,
+          transform: `scale(tan(atan2(100cqw, ${template.size.width}px)))`,
           transformOrigin: "top left",
         }}
       >

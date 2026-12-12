@@ -1,8 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import QRCode from "qrcode";
 import type { QrLayer as QrLayerType, TemplateColors } from "@/lib/template-schema";
+
+function buildQrSvgPath(
+  data: Uint8Array,
+  size: number,
+  margin: number
+): string {
+  let path = "";
+  let moveBy = 0;
+  let newRow = false;
+  let lineLength = 0;
+
+  for (let i = 0; i < data.length; i += 1) {
+    const col = Math.floor(i % size);
+    const row = Math.floor(i / size);
+
+    if (col === 0 && !newRow) {
+      newRow = true;
+    }
+
+    if (data[i]) {
+      lineLength += 1;
+
+      if (!(i > 0 && col > 0 && data[i - 1])) {
+        path += newRow
+          ? `M${col + margin} ${0.5 + row + margin}`
+          : `m${moveBy} 0`;
+        moveBy = 0;
+        newRow = false;
+      }
+
+      if (!(col + 1 < size && data[i + 1])) {
+        path += `h${lineLength}`;
+        lineLength = 0;
+      }
+    } else {
+      moveBy += 1;
+    }
+  }
+
+  return path;
+}
 
 interface QrLayerProps {
   layer: QrLayerType;
@@ -10,50 +51,31 @@ interface QrLayerProps {
 }
 
 export function QrLayer({ layer, colors }: QrLayerProps) {
-  const [svgMarkup, setSvgMarkup] = useState<string | null>(null);
-
   const fgColor = colors[layer.foreground].default;
   const bgColor =
     layer.background === "transparent"
-      ? "#00000000"
+      ? null
       : colors[layer.background].default;
 
-  useEffect(() => {
-    let cancelled = false;
-
-    QRCode.toString(layer.value || " ", {
-      type: "svg",
-      margin: layer.margin,
-      color: {
-        dark: fgColor,
-        light: bgColor,
-      },
-    })
-      .then((svg) => {
-        if (!cancelled) {
-          const sized = svg.replace(
-            /<svg\b([^>]*)>/i,
-            '<svg$1 width="100%" height="100%" style="display:block">'
-          );
-          setSvgMarkup(sized);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setSvgMarkup(null);
-        }
+  const qrData = useMemo(() => {
+    try {
+      const symbol = QRCode.create(layer.value || " ", {
+        errorCorrectionLevel: "M",
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [bgColor, fgColor, layer.margin, layer.value]);
+      const size = symbol.modules.size;
+      const total = size + layer.margin * 2;
+      const pathData = buildQrSvgPath(symbol.modules.data, size, layer.margin);
+      return { total, pathData };
+    } catch {
+      return null;
+    }
+  }, [layer.margin, layer.value]);
 
   return (
     <div
       data-layer-id={layer.id}
       data-layer-type="qr"
-      data-qr-ready={svgMarkup !== null ? "true" : "false"}
+      data-qr-ready={qrData !== null ? "true" : "false"}
       style={{
         boxSizing: "border-box",
         width: `${layer.size}px`,
@@ -61,11 +83,20 @@ export function QrLayer({ layer, colors }: QrLayerProps) {
         flexShrink: 0,
       }}
     >
-      {svgMarkup ? (
-        <div
-          style={{ width: "100%", height: "100%" }}
-          dangerouslySetInnerHTML={{ __html: svgMarkup }}
-        />
+      {qrData ? (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={`0 0 ${qrData.total} ${qrData.total}`}
+          width="100%"
+          height="100%"
+          shapeRendering="crispEdges"
+          style={{ display: "block" }}
+        >
+          {bgColor ? (
+            <rect width={qrData.total} height={qrData.total} fill={bgColor} />
+          ) : null}
+          <path fill="none" stroke={fgColor} d={qrData.pathData} />
+        </svg>
       ) : null}
     </div>
   );
