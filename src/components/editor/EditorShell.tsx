@@ -29,14 +29,26 @@ export function EditorShell() {
   const design = useDesignStore((state) => state.design);
   const activeSide = useDesignStore((state) => state.activeSide);
   const setActiveSide = useDesignStore((state) => state.setActiveSide);
+  const setTemplate = useDesignStore((state) => state.setTemplate);
   const hydrate = useDesignStore((state) => state.hydrate);
 
   const template =
     getTemplate(templateId) ?? getTemplate(DEFAULT_TEMPLATE_ID) ?? templates[0];
 
   useEffect(() => {
+    if (
+      process.env.NODE_ENV === "development" &&
+      typeof window !== "undefined"
+    ) {
+      const requestedTemplate = new URLSearchParams(window.location.search).get(
+        "template"
+      );
+      if (requestedTemplate && getTemplate(requestedTemplate)) {
+        setTemplate(requestedTemplate);
+      }
+    }
     void hydrate();
-  }, [hydrate]);
+  }, [hydrate, setTemplate]);
 
   return (
     <div className="flex h-screen w-full gap-[var(--region-gap)] overflow-hidden bg-canvas p-[var(--region-gap)]">

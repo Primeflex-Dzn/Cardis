@@ -38,6 +38,7 @@ import {
 } from "@/design-system/tokens";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { MotionShowcase } from "./MotionShowcase";
+import { TemplateEngineShowcase } from "./TemplateEngineShowcase";
 
 function StatusTag({ status }: { status: TokenStatus }) {
   return (
@@ -406,6 +407,15 @@ export default function DesignSystemPage() {
           </h2>
           <MotionShowcase />
         </section>
+
+        {process.env.NODE_ENV === "development" ? (
+          <section className="flex flex-col gap-4">
+            <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+              Template engine (Dev fixture)
+            </h2>
+            <TemplateEngineShowcase />
+          </section>
+        ) : null}
       </div>
     </main>
   );

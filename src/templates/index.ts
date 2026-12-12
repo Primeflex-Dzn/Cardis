@@ -4,9 +4,13 @@ import {
   type Template,
   type TextLayer,
 } from "@/lib/template-schema";
+import { fixtureColorsTemplate } from "./fixtures/fixture-colors";
 import { moverr01Template } from "./moverr-01";
 
-export const templates: readonly Template[] = [moverr01Template];
+export const templates: readonly Template[] =
+  process.env.NODE_ENV === "development"
+    ? [moverr01Template, fixtureColorsTemplate]
+    : [moverr01Template];
 export const DEFAULT_TEMPLATE_ID = moverr01Template.id;
 
 if (process.env.NODE_ENV !== "production") {
