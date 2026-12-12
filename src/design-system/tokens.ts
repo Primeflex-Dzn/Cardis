@@ -406,6 +406,14 @@ export const spacingTokens: CssVarToken[] = [
     source: "Edit panel outer gap, preview actions stack gap",
     status: "paper",
   },
+  {
+    name: "switch-thumb-gap",
+    cssVar: "--switch-thumb-gap",
+    value: "1px",
+    role: "Inset gap between switch track edge and thumb knob (snapped from Paper 1.16px)",
+    source: "Switch SVG thumb inset (1.16px)",
+    status: "paper",
+  },
 ];
 
 export const radiusTokens: CssVarToken[] = [

@@ -120,6 +120,7 @@ export function ComponentShowcase() {
             <div className="flex flex-wrap items-center gap-6">
               <div className="flex items-center gap-2">
                 <Switch
+                  data-testid="ds-switch-default-on"
                   checked={switchOn}
                   onCheckedChange={setSwitchOn}
                   aria-label="Active switch"
@@ -128,11 +129,36 @@ export function ComponentShowcase() {
               </div>
               <div className="flex items-center gap-2">
                 <Switch
+                  data-testid="ds-switch-default-off"
                   checked={switchOff}
                   onCheckedChange={setSwitchOff}
                   aria-label="Inactive switch"
                 />
                 <span className="text-xs leading-4 text-text-muted">Off</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  data-testid="ds-switch-sm-on"
+                  size="sm"
+                  checked={switchOn}
+                  onCheckedChange={setSwitchOn}
+                  aria-label="Small active switch"
+                />
+                <span className="text-xs leading-4 text-text-muted">
+                  Small On
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  data-testid="ds-switch-sm-off"
+                  size="sm"
+                  checked={switchOff}
+                  onCheckedChange={setSwitchOff}
+                  aria-label="Small inactive switch"
+                />
+                <span className="text-xs leading-4 text-text-muted">
+                  Small Off
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <Switch checked disabled aria-label="Disabled on switch" />

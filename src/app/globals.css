@@ -44,6 +44,7 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
+  --switch-thumb-gap: 1px;
 
   /* Border tokens */
   --border-width: 1px;
