@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CardRenderer, ScaledCard } from "@/components/card/CardRenderer";
 import { resolveCard } from "@/lib/resolve-card";
 import type { CardDesign } from "@/lib/template-schema";
@@ -17,11 +18,19 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-neutral-100 px-8 py-10 text-neutral-900">
       <div className="mx-auto flex max-w-[1320px] flex-col gap-10">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight">Cardis</h1>
-          <p className="text-sm text-neutral-600">
-            {resolved.name} ({resolved.size.width} × {resolved.size.height})
-          </p>
+        <header className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Cardis</h1>
+            <p className="text-sm text-neutral-600">
+              {resolved.name} ({resolved.size.width} × {resolved.size.height})
+            </p>
+          </div>
+          <Link
+            href="/editor"
+            className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm leading-5 font-medium tracking-[-0.2px] text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Open Editor
+          </Link>
         </header>
 
         <section className="flex flex-col gap-4">

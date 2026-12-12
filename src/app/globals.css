@@ -25,6 +25,11 @@
   --danger: #DC2626;
   --input-focus-border: #EDEDED;
   --input-error-border: #EDEDED;
+  --card-tag-1: #FF6825;
+  --card-tag-2: #EBE668;
+  --card-tag-3: #229EFF;
+  --card-tag-4: #009A47;
+  --card-tag-5: #A920DF;
 
   /* Spacing tokens */
   --space-0-5: 2px;
@@ -132,6 +137,11 @@
   --color-danger: var(--danger);
   --color-input-focus-border: var(--input-focus-border);
   --color-input-error-border: var(--input-error-border);
+  --color-card-tag-1: var(--card-tag-1);
+  --color-card-tag-2: var(--card-tag-2);
+  --color-card-tag-3: var(--card-tag-3);
+  --color-card-tag-4: var(--card-tag-4);
+  --color-card-tag-5: var(--card-tag-5);
 }
 
 @layer base {

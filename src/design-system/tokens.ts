@@ -187,6 +187,46 @@ export const colorTokens: CssVarToken[] = [
     source: "Derived from Full Name active Text Input",
     status: "derived",
   },
+  {
+    name: "card-tag-1",
+    cssVar: "--card-tag-1",
+    value: "#FF6825",
+    role: "Saved card swatch indicator 1 (orange)",
+    source: "Sidebar Crea8lab ceo card swatch & Top bar active card swatch",
+    status: "paper",
+  },
+  {
+    name: "card-tag-2",
+    cssVar: "--card-tag-2",
+    value: "#EBE668",
+    role: "Saved card swatch indicator 2 (yellow)",
+    source: "Sidebar My personal card swatch",
+    status: "paper",
+  },
+  {
+    name: "card-tag-3",
+    cssVar: "--card-tag-3",
+    value: "#229EFF",
+    role: "Saved card swatch indicator 3 (blue)",
+    source: "Sidebar Moverr ceo card swatch",
+    status: "paper",
+  },
+  {
+    name: "card-tag-4",
+    cssVar: "--card-tag-4",
+    value: "#009A47",
+    role: "Saved card swatch indicator 4 (green)",
+    source: "Sidebar Timi's new card swatch 1",
+    status: "paper",
+  },
+  {
+    name: "card-tag-5",
+    cssVar: "--card-tag-5",
+    value: "#A920DF",
+    role: "Saved card swatch indicator 5 (purple)",
+    source: "Sidebar Timi's new card swatch 2",
+    status: "paper",
+  },
 ];
 
 export const typographyTokens: TypographyToken[] = [
