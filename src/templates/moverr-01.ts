@@ -104,7 +104,7 @@ export const moverr01Template: Template = TemplateSchema.parse({
               color: "foreground",
               overflow: "wrap",
               visible: true,
-              toggleable: true,
+              toggleable: false,
             },
           ],
         },
@@ -157,7 +157,7 @@ export const moverr01Template: Template = TemplateSchema.parse({
                 },
                 {
                   id: "phone",
-                  label: "Phone",
+                  label: "Phone Number",
                   type: "text",
                   content: "+234 808 637 2385",
                   fontFamily: "Inter",
@@ -175,7 +175,7 @@ export const moverr01Template: Template = TemplateSchema.parse({
                 },
                 {
                   id: "email",
-                  label: "Email",
+                  label: "Email address",
                   type: "text",
                   content: "jonedoe100@gmail.com",
                   fontFamily: "Inter",

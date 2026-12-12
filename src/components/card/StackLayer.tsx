@@ -26,6 +26,7 @@ const FLEX_JUSTIFY: Record<StackJustify, CSSProperties["justifyContent"]> = {
 
 export function hasVisibleContent(layer: Layer): boolean {
   if (!layer.visible) return false;
+  if (layer.type === "text" && layer.content.trim().length === 0) return false;
   if (layer.type === "stack") {
     return layer.children.some(hasVisibleContent);
   }

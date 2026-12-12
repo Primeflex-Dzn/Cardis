@@ -18,9 +18,10 @@ function resolveLayer<T extends Layer>(layer: T, design: CardDesign): T {
         design.text[layer.id] !== undefined
           ? design.text[layer.id]
           : layer.content;
+      const effectiveVisible = visible && content.trim().length > 0;
       return {
         ...layer,
-        visible,
+        visible: effectiveVisible,
         content,
       };
     }
