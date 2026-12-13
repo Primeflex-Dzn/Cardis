@@ -22,11 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Panel } from "@/components/ui/panel";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export function ComponentShowcase() {
   const [switchOn, setSwitchOn] = useState(true);
@@ -255,16 +251,14 @@ export function ComponentShowcase() {
                   Edit card
                 </span>
               </div>
-              <Tooltip>
-                <TooltipTrigger
+              <Tooltip content="Edit your card details and toggle optional fields">
+                <button
+                  type="button"
                   aria-label="Help information"
-                  className="inline-flex cursor-pointer items-center justify-center rounded-xs text-text-muted hover:text-text"
+                  className="inline-flex cursor-pointer items-center justify-center rounded-xs text-text-muted hover:text-text outline-none focus-visible:shadow-input-focus"
                 >
-                  <Question size={16} weight="bold" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  Edit your card details and toggle optional fields
-                </TooltipContent>
+                  <Question size={16} weight="bold" aria-hidden="true" />
+                </button>
               </Tooltip>
             </div>
           </Panel>

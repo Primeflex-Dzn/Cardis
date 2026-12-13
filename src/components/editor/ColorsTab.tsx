@@ -18,11 +18,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useTabPanelPresent } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/tooltip";
 import { toastMotionDefaults } from "@/design-system/motion";
 import {
   DEFAULT_COLOR_SUGGESTIONS,
@@ -405,23 +401,19 @@ export function ColorRoleSection({
 
     return (
       <Tooltip
+        content={notUsedMessage}
+        side="top"
+        align="start"
         open={showNotUsedTooltip}
         onOpenChange={(open) => setNotUsedTooltipOpen(open)}
       >
-        <TooltipTrigger
-          render={
-            <button
-              type="button"
-              data-testid={`color-not-used-trigger-${role.id}`}
-              className="cursor-help rounded-xs text-left text-xs leading-4 font-normal text-text-muted outline-none focus-visible:text-text focus-visible:underline"
-            >
-              {role.label}
-            </button>
-          }
-        />
-        <TooltipContent side="top" align="start">
-          {notUsedMessage}
-        </TooltipContent>
+        <button
+          type="button"
+          data-testid={`color-not-used-trigger-${role.id}`}
+          className="cursor-help rounded-xs text-left text-xs leading-4 font-normal text-text-muted outline-none focus-visible:text-text focus-visible:underline"
+        >
+          {role.label}
+        </button>
       </Tooltip>
     );
   };
@@ -457,98 +449,90 @@ export function ColorRoleSection({
 
         <div className="flex items-center gap-1">
           {contrastNotices.length > 0 ? (
-            <Tooltip onOpenChange={setHeaderTooltipOpen}>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    data-testid={`color-contrast-indicator-${role.id}`}
-                    aria-label={contrastWarningText}
-                    className="inline-flex size-5 cursor-help items-center justify-center rounded-xs text-danger transition-colors duration-[var(--motion-duration-fast)] hover:bg-danger-soft outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
-                  >
-                    <Warning size={14} weight="fill" aria-hidden="true" />
-                  </button>
-                }
-              />
-              <TooltipContent side="top" align="end">
-                {contrastWarningText}
-              </TooltipContent>
+            <Tooltip
+              content={contrastWarningText}
+              side="top"
+              align="end"
+              onOpenChange={setHeaderTooltipOpen}
+            >
+              <button
+                type="button"
+                data-testid={`color-contrast-indicator-${role.id}`}
+                aria-label={contrastWarningText}
+                className="inline-flex size-5 cursor-help items-center justify-center rounded-xs text-danger transition-colors duration-[var(--motion-duration-fast)] hover:bg-danger-soft outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
+              >
+                <Warning size={14} weight="fill" aria-hidden="true" />
+              </button>
             </Tooltip>
           ) : null}
 
           {isLinkedRole && roleState === "linked" ? (
-            <Tooltip onOpenChange={setHeaderTooltipOpen}>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    data-testid={`color-link-status-${role.id}`}
-                    aria-label={`Linked to ${targetName}. This color follows it automatically.`}
-                    className="inline-flex size-5 items-center justify-center rounded-xs text-text-muted transition-colors duration-[var(--motion-duration-fast)] hover:bg-surface-muted hover:text-text outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
-                  >
-                    <LinkIcon size={14} weight="bold" aria-hidden="true" />
-                  </button>
-                }
-              />
-              <TooltipContent side="top" align="end">
-                {`Linked to ${targetName}. This color follows it automatically. Pick a different color to unlink.`}
-              </TooltipContent>
+            <Tooltip
+              content={`Linked to ${targetName}. This color follows it automatically. Pick a different color to unlink.`}
+              side="top"
+              align="end"
+              onOpenChange={setHeaderTooltipOpen}
+            >
+              <button
+                type="button"
+                data-testid={`color-link-status-${role.id}`}
+                aria-label={`Linked to ${targetName}. This color follows it automatically.`}
+                className="inline-flex size-5 items-center justify-center rounded-xs text-text-muted transition-colors duration-[var(--motion-duration-fast)] hover:bg-surface-muted hover:text-text outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
+              >
+                <LinkIcon size={14} weight="bold" aria-hidden="true" />
+              </button>
             </Tooltip>
           ) : null}
 
           {isLinkedRole && roleState === "custom" ? (
-            <Tooltip onOpenChange={setHeaderTooltipOpen}>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    data-testid={`color-relink-${role.id}`}
-                    aria-label={`Relink ${role.label} to ${targetName}`}
-                    onClick={() => {
-                      cancelHexPending();
-                      setDraft(null);
-                      onResetColor(role.id);
-                      onPickComplete?.(role.id);
-                    }}
-                    className="inline-flex size-5 cursor-pointer items-center justify-center rounded-xs text-text transition-colors duration-[var(--motion-duration-fast)] hover:bg-surface-muted outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
-                  >
-                    <LinkBreak size={14} weight="bold" aria-hidden="true" />
-                  </button>
-                }
-              />
-              <TooltipContent side="top" align="end">
-                {`Custom color. Click to match ${targetName} again.`}
-              </TooltipContent>
+            <Tooltip
+              content={`Custom color. Click to match ${targetName} again.`}
+              side="top"
+              align="end"
+              onOpenChange={setHeaderTooltipOpen}
+            >
+              <button
+                type="button"
+                data-testid={`color-relink-${role.id}`}
+                aria-label={`Relink ${role.label} to ${targetName}`}
+                onClick={() => {
+                  cancelHexPending();
+                  setDraft(null);
+                  onResetColor(role.id);
+                  onPickComplete?.(role.id);
+                }}
+                className="inline-flex size-5 cursor-pointer items-center justify-center rounded-xs text-text transition-colors duration-[var(--motion-duration-fast)] hover:bg-surface-muted outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
+              >
+                <LinkBreak size={14} weight="bold" aria-hidden="true" />
+              </button>
             </Tooltip>
           ) : null}
 
           {!isLinkedRole && roleState === "custom" ? (
-            <Tooltip onOpenChange={setHeaderTooltipOpen}>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    data-testid={`color-reset-${role.id}`}
-                    aria-label={`Reset ${role.label} to default`}
-                    onClick={() => {
-                      cancelHexPending();
-                      setDraft(null);
-                      onResetColor(role.id);
-                      onPickComplete?.(role.id);
-                    }}
-                    className="inline-flex size-5 cursor-pointer items-center justify-center rounded-xs text-text-muted transition-colors duration-[var(--motion-duration-fast)] hover:bg-surface-muted hover:text-text outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
-                  >
-                    <ArrowCounterClockwise
-                      size={14}
-                      weight="bold"
-                      aria-hidden="true"
-                    />
-                  </button>
-                }
-              />
-              <TooltipContent side="top" align="end">
-                Reset to default
-              </TooltipContent>
+            <Tooltip
+              content="Reset to default"
+              side="top"
+              align="end"
+              onOpenChange={setHeaderTooltipOpen}
+            >
+              <button
+                type="button"
+                data-testid={`color-reset-${role.id}`}
+                aria-label={`Reset ${role.label} to default`}
+                onClick={() => {
+                  cancelHexPending();
+                  setDraft(null);
+                  onResetColor(role.id);
+                  onPickComplete?.(role.id);
+                }}
+                className="inline-flex size-5 cursor-pointer items-center justify-center rounded-xs text-text-muted transition-colors duration-[var(--motion-duration-fast)] hover:bg-surface-muted hover:text-text outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
+              >
+                <ArrowCounterClockwise
+                  size={14}
+                  weight="bold"
+                  aria-hidden="true"
+                />
+              </button>
             </Tooltip>
           ) : null}
         </div>
