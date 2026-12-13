@@ -994,7 +994,7 @@ export const iconInventory: IconInventoryItem[] = [
   {
     id: "warning",
     phosphorName: "Warning",
-    weight: "bold",
+    weight: "fill",
     sizeToken: "icon-sm",
     colorToken: "warning",
     usage: "Contrast warning header indicator in Colors tab section headers",

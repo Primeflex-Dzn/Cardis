@@ -239,8 +239,7 @@ export function ColorRoleSection({
   const matchedPresetIndex = suggestions.findIndex((preset) =>
     isSameColor(preset, resolvedHex)
   );
-  const isCustomSelected = matchedPresetIndex === -1;
-  const totalRadios = suggestions.length + 1;
+  const totalRadios = suggestions.length;
 
   const inputDisplayValue = draft ?? resolvedHex;
   const isInputInvalid =
@@ -378,18 +377,12 @@ export function ColorRoleSection({
 
     event.preventDefault();
     const nextIndex = (index + delta + totalRadios) % totalRadios;
-    const targetButton =
-      nextIndex === suggestions.length
-        ? rainbowRef.current
-        : swatchRefs.current[nextIndex];
-    targetButton?.focus();
+    swatchRefs.current[nextIndex]?.focus();
 
-    if (nextIndex < suggestions.length) {
-      cancelHexPending();
-      setDraft(null);
-      onSetColor(role.id, suggestions[nextIndex]);
-      onPickComplete?.(role.id);
-    }
+    cancelHexPending();
+    setDraft(null);
+    onSetColor(role.id, suggestions[nextIndex]);
+    onPickComplete?.(role.id);
   };
 
   const getSelectionRingStyle = (ringHex: HexColor) => {
@@ -473,7 +466,7 @@ export function ColorRoleSection({
                     aria-label={contrastWarningText}
                     className="inline-flex size-5 cursor-help items-center justify-center rounded-xs text-warning transition-colors duration-[var(--motion-duration-fast)] hover:bg-warning-soft outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
                   >
-                    <Warning size={14} weight="bold" aria-hidden="true" />
+                    <Warning size={14} weight="fill" aria-hidden="true" />
                   </button>
                 }
               />
@@ -567,44 +560,48 @@ export function ColorRoleSection({
             Pick color
           </span>
 
-          <div
-            role="radiogroup"
-            aria-label={`${role.label} presets`}
-            className="flex items-center gap-1"
-          >
-            {suggestions.map((hex, index) => {
-              const normalizedPreset = normalizeHex(hex) ?? hex;
-              const isSelected = matchedPresetIndex === index;
+          <div className="flex items-center gap-1">
+            <div
+              role="radiogroup"
+              aria-label={`${role.label} presets`}
+              className="flex items-center gap-1"
+            >
+              {suggestions.map((hex, index) => {
+                const normalizedPreset = normalizeHex(hex) ?? hex;
+                const isSelected = matchedPresetIndex === index;
+                const isFocusable =
+                  isSelected || (matchedPresetIndex === -1 && index === 0);
 
-              return (
-                <button
-                  key={`${role.id}-${normalizedPreset}-${index}`}
-                  ref={(el) => {
-                    swatchRefs.current[index] = el;
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  aria-label={`${role.label} ${normalizedPreset}`}
-                  tabIndex={isSelected ? 0 : -1}
-                  data-swatch-hex={normalizedPreset}
-                  onClick={() => {
-                    cancelHexPending();
-                    setDraft(null);
-                    onSetColor(role.id, normalizedPreset);
-                    onPickComplete?.(role.id);
-                  }}
-                  onKeyDown={(event) => handleRadioKeyDown(event, index)}
-                  className="size-[var(--swatch-size)] shrink-0 cursor-pointer rounded-sm transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent motion-reduce:transition-none"
-                  style={{
-                    backgroundColor: normalizedPreset,
-                    boxShadow: isSelected
-                      ? getSelectionRingStyle(normalizedPreset)
-                      : undefined,
-                  }}
-                />
-              );
-            })}
+                return (
+                  <button
+                    key={`${role.id}-${normalizedPreset}-${index}`}
+                    ref={(el) => {
+                      swatchRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    aria-label={`${role.label} ${normalizedPreset}`}
+                    tabIndex={isFocusable ? 0 : -1}
+                    data-swatch-hex={normalizedPreset}
+                    onClick={() => {
+                      cancelHexPending();
+                      setDraft(null);
+                      onSetColor(role.id, normalizedPreset);
+                      onPickComplete?.(role.id);
+                    }}
+                    onKeyDown={(event) => handleRadioKeyDown(event, index)}
+                    className="size-[var(--swatch-size)] shrink-0 cursor-pointer rounded-sm transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent motion-reduce:transition-none"
+                    style={{
+                      backgroundColor: normalizedPreset,
+                      boxShadow: isSelected
+                        ? getSelectionRingStyle(normalizedPreset)
+                        : undefined,
+                    }}
+                  />
+                );
+              })}
+            </div>
 
             <Popover
               open={popoverOpen}
@@ -622,20 +619,13 @@ export function ColorRoleSection({
                   <button
                     ref={rainbowRef}
                     type="button"
-                    role="radio"
                     data-testid={`color-rainbow-swatch-${role.id}`}
-                    aria-checked={isCustomSelected}
-                    aria-label={`${role.label} custom color (${resolvedHex})`}
-                    tabIndex={isCustomSelected ? 0 : -1}
-                    onKeyDown={(event) =>
-                      handleRadioKeyDown(event, suggestions.length)
-                    }
-                    className="size-[var(--swatch-size)] shrink-0 cursor-pointer rounded-sm transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent motion-reduce:transition-none"
+                    aria-label="Custom color"
+                    aria-haspopup="dialog"
+                    aria-expanded={popoverOpen}
+                    className="size-[var(--swatch-size)] shrink-0 cursor-pointer rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
                     style={{
                       backgroundImage: "var(--swatch-rainbow-gradient)",
-                      boxShadow: isCustomSelected
-                        ? getSelectionRingStyle(resolvedHex)
-                        : undefined,
                     }}
                   />
                 }
@@ -678,6 +668,7 @@ export function ColorRoleSection({
                 </div>
               </PopoverContent>
             </Popover>
+          </div>
         </div>
 
         <div className="h-px w-full bg-border" aria-hidden="true" />
