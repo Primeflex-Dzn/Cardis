@@ -27,9 +27,6 @@
   --danger: #DC2626;
   --danger-soft: #FDF2F2;
   --danger-border: #F8D4D4;
-  --warning: #B45309;
-  --warning-soft: #FFFBEB;
-  --warning-border: #FDE68A;
   --input-focus-border: #EDEDED;
   --input-error-border: #EDEDED;
   --card-tag-1: #FF6825;
@@ -173,9 +170,6 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-border: var(--danger-border);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
-  --color-warning-border: var(--warning-border);
   --color-input-focus-border: var(--input-focus-border);
   --color-input-error-border: var(--input-error-border);
   --color-card-tag-1: var(--card-tag-1);

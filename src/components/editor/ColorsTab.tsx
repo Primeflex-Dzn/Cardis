@@ -464,7 +464,7 @@ export function ColorRoleSection({
                     type="button"
                     data-testid={`color-contrast-indicator-${role.id}`}
                     aria-label={contrastWarningText}
-                    className="inline-flex size-5 cursor-help items-center justify-center rounded-xs text-warning transition-colors duration-[var(--motion-duration-fast)] hover:bg-warning-soft outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
+                    className="inline-flex size-5 cursor-help items-center justify-center rounded-xs text-danger transition-colors duration-[var(--motion-duration-fast)] hover:bg-danger-soft outline-none focus-visible:shadow-input-focus motion-reduce:transition-none"
                   >
                     <Warning size={14} weight="fill" aria-hidden="true" />
                   </button>
