@@ -657,72 +657,117 @@ export function getContrastIssues(
   return issues;
 }
 
-export interface ContrastIssueDiff {
-  added: ContrastIssue[];
-  resolvedKeys: string[];
+/** Maximum number of legibility toasts shown for one completed color pick. */
+export const MAX_LEGIBILITY_TOASTS_PER_PICK = 2;
+
+export interface TextLegibilityIssue {
+  /** Color role of the text layer(s). */
+  textRole: ColorRoleId;
+  /** Role the text sits on (`contrastAgainst` or the side background). */
+  against: ColorRoleId;
+  /** Text layers sharing this (textRole, against) pair, as `side:layerId`. */
+  layers: string[];
+  /** Lowest contrast ratio among the grouped layers. */
+  minRatio: number;
+}
+
+export interface LegibilityToastContent {
+  title: string;
+  description: string;
+}
+
+function collectTextLayerKeys(
+  layers: Layer[],
+  side: "front" | "back",
+  acc: Set<string>
+): void {
+  for (const layer of layers) {
+    if (layer.type === "text") {
+      acc.add(`${side}:${layer.id}`);
+    } else if (layer.type === "stack") {
+      collectTextLayerKeys(layer.children, side, acc);
+    }
+  }
 }
 
 /**
- * Returns the canonical deduplication key for a contrast issue (`roleId:against`).
+ * Returns the TEXT legibility issues relevant to a completed pick of
+ * `pickedRoleIds`, grouped by `(textRole, against)` pair in card order.
+ *
+ * An issue is relevant when a picked role is the text's color role or the role
+ * it sits against, directly or through an active link (a linked role follows
+ * its `link.to` target and, when blended, its `link.over` role). Artwork,
+ * shapes, decorative layers, hidden layers, empty text, and QR are excluded.
  */
-export function getContrastIssueKey(
-  issue: Pick<ContrastIssue, "roleId" | "against">
-): string {
-  return `${issue.roleId}:${issue.against}`;
-}
+export function getTextLegibilityIssuesForPick(
+  template: Template,
+  design: CardDesign,
+  pickedRoleIds: ColorRoleId | readonly ColorRoleId[]
+): TextLegibilityIssue[] {
+  const picked = new Set<ColorRoleId>(
+    typeof pickedRoleIds === "string" ? [pickedRoleIds] : pickedRoleIds
+  );
+  if (picked.size === 0) return [];
 
-function indexContrastIssuesByKey(
-  issues: ContrastIssue[]
-): Map<string, ContrastIssue> {
-  const byKey = new Map<string, ContrastIssue>();
-  for (const issue of issues) {
-    const key = getContrastIssueKey(issue);
-    const existing = byKey.get(key);
-    if (!existing || issue.ratio < existing.ratio) {
-      byKey.set(key, issue);
+  const depsMap = getEffectiveDependencyRoles(template, design);
+  const involvesPick = (roleId: ColorRoleId): boolean => {
+    const deps = depsMap.get(roleId) ?? new Set<ColorRoleId>([roleId]);
+    for (const pickedId of picked) {
+      if (deps.has(pickedId)) return true;
+    }
+    return false;
+  };
+
+  const textLayerKeys = new Set<string>();
+  collectTextLayerKeys(template.sides.front.layers, "front", textLayerKeys);
+  collectTextLayerKeys(template.sides.back.layers, "back", textLayerKeys);
+
+  const groups = new Map<string, TextLegibilityIssue>();
+  for (const issue of getContrastIssues(template, design)) {
+    const layerKey = `${issue.side}:${issue.layerId}`;
+    if (!textLayerKeys.has(layerKey)) continue;
+    if (!involvesPick(issue.roleId) && !involvesPick(issue.against)) continue;
+
+    const pairKey = `${issue.roleId}:${issue.against}`;
+    const existing = groups.get(pairKey);
+    if (existing) {
+      existing.layers.push(layerKey);
+      existing.minRatio = Math.min(existing.minRatio, issue.ratio);
+    } else {
+      groups.set(pairKey, {
+        textRole: issue.roleId,
+        against: issue.against,
+        layers: [layerKey],
+        minRatio: issue.ratio,
+      });
     }
   }
-  return byKey;
+
+  return [...groups.values()];
 }
 
 /**
- * Compares previous and next contrast issue sets keyed by `(roleId, against)`,
- * returning newly introduced issues (`added`) and keys that resolved (`resolvedKeys`).
- * Persisting issues are neither added nor resolved.
+ * Formats legibility issues into at most `max` toast contents (one per pair).
+ * When more pairs exist, the last shown toast gets ", and N more".
  */
-export function diffContrastIssues(
-  prevIssues: ContrastIssue[],
-  nextIssues: ContrastIssue[]
-): ContrastIssueDiff {
-  const prevByKey = indexContrastIssuesByKey(prevIssues);
-  const nextByKey = indexContrastIssuesByKey(nextIssues);
+export function formatTextLegibilityToasts(
+  template: Template,
+  issues: TextLegibilityIssue[],
+  max: number = MAX_LEGIBILITY_TOASTS_PER_PICK
+): LegibilityToastContent[] {
+  const labelOf = (roleId: ColorRoleId) =>
+    template.colors.find((role) => role.id === roleId)?.label ?? roleId;
+  const shown = issues.slice(0, Math.max(0, max));
+  const extra = issues.length - shown.length;
 
-  const added: ContrastIssue[] = [];
-  for (const [key, issue] of nextByKey.entries()) {
-    if (!prevByKey.has(key)) {
-      added.push(issue);
-    }
-  }
-
-  const resolvedKeys: string[] = [];
-  for (const key of prevByKey.keys()) {
-    if (!nextByKey.has(key)) {
-      resolvedKeys.push(key);
-    }
-  }
-
-  return { added, resolvedKeys };
-}
-
-/**
- * Returns only the newly appeared contrast issues when transitioning from
- * `prevIssues` to `nextIssues`, keyed by `(roleId, against)`.
- */
-export function getNewContrastIssues(
-  prevIssues: ContrastIssue[],
-  nextIssues: ContrastIssue[]
-): ContrastIssue[] {
-  return diffContrastIssues(prevIssues, nextIssues).added;
+  return shown.map((issue, index) => {
+    const base = `${labelOf(issue.textRole)} may be hard to read on ${labelOf(issue.against)}`;
+    const isLast = index === shown.length - 1;
+    return {
+      title: "Low contrast",
+      description: isLast && extra > 0 ? `${base}, and ${extra} more.` : `${base}.`,
+    };
+  });
 }
 
 /**

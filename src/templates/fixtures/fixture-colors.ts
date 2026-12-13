@@ -83,6 +83,18 @@ export const fixtureColorsTemplate: Template = {
         highlight: "#D97706",
       },
     },
+    {
+      id: "muted-dusk",
+      name: "Muted Dusk",
+      colors: {
+        background: "#0F172A",
+        surface: "#1E293B",
+        foreground: "#334155",
+        accent: "#38BDF8",
+        accentSecondary: "#1E293B",
+        highlight: "#F59E0B",
+      },
+    },
   ],
   sides: {
     front: {

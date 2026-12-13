@@ -2,16 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   CONTRAST_MIN_RATIO,
   DEFAULT_COLOR_SUGGESTIONS,
-  diffContrastIssues,
+  formatTextLegibilityToasts,
   getActivePalette,
   getContrastIssues,
   getContrastRatio,
-  getNewContrastIssues,
   getRoleDormantUsage,
   getRoleState,
   getRoleUsage,
+  getTextLegibilityIssuesForPick,
   isRoleUsed,
   isSameColor,
+  MAX_LEGIBILITY_TOASTS_PER_PICK,
   normalizeHex,
   resolveColors,
   resolvePaletteColors,
@@ -498,81 +499,191 @@ describe("getRoleDormantUsage", () => {
   });
 });
 
-describe("diffContrastIssues & getNewContrastIssues", () => {
-  it("detects newly appearing issues and suppresses persisting ones", () => {
-    const lowFgDesign: CardDesign = {
+
+describe("getTextLegibilityIssuesForPick & formatTextLegibilityToasts", () => {
+  const moverrBackTextLayers = [
+    "back:fullName",
+    "back:title",
+    "back:website",
+    "back:phone",
+    "back:email",
+    "back:address",
+  ];
+
+  it("reports a text issue when the picked role is the text's color role", () => {
+    const design: CardDesign = {
       ...emptyDesign("moverr-01"),
       colors: { foreground: "#710222" },
     };
-    const nextLowFgDesign: CardDesign = {
-      ...emptyDesign("moverr-01"),
-      colors: { foreground: "#68021F" },
-    };
-
-    const initialIssues = getContrastIssues(
+    const issues = getTextLegibilityIssuesForPick(
       moverr01Template,
-      emptyDesign("moverr-01")
+      design,
+      "foreground"
     );
-    const appearedIssues = getContrastIssues(moverr01Template, lowFgDesign);
-    const persistedIssues = getContrastIssues(
-      moverr01Template,
-      nextLowFgDesign
-    );
-
-    // Issue appearing for the first time
-    const firstDiff = diffContrastIssues(initialIssues, appearedIssues);
-    expect(firstDiff.added).toHaveLength(1);
-    expect(firstDiff.added[0]?.roleId).toBe("foreground");
-    expect(firstDiff.added[0]?.against).toBe("background");
-    expect(firstDiff.resolvedKeys).toEqual([]);
-
-    // Persisting issue across another low-contrast color change must NOT re-trigger
-    const secondDiff = diffContrastIssues(appearedIssues, persistedIssues);
-    expect(secondDiff.added).toEqual([]);
-    expect(secondDiff.resolvedKeys).toEqual([]);
-  });
-
-  it("forgets resolved issues so a later recurrence triggers again", () => {
-    const lowFgDesign: CardDesign = {
-      ...emptyDesign("moverr-01"),
-      colors: { foreground: "#710222" },
-    };
-    const appearedIssues = getContrastIssues(moverr01Template, lowFgDesign);
-    const cleanIssues = getContrastIssues(
-      moverr01Template,
-      emptyDesign("moverr-01")
-    );
-
-    const resolvedDiff = diffContrastIssues(appearedIssues, cleanIssues);
-    expect(resolvedDiff.added).toEqual([]);
-    expect(resolvedDiff.resolvedKeys).toEqual(["foreground:background"]);
-
-    const recurred = getNewContrastIssues(cleanIssues, appearedIssues);
-    expect(recurred).toHaveLength(1);
-    expect(recurred[0]?.roleId).toBe("foreground");
-  });
-
-  it("handles multiple simultaneous issues across different roles and againsts", () => {
-    const cleanIssues = getContrastIssues(
-      fixtureColorsTemplate,
-      emptyDesign(fixtureColorsTemplate.id)
-    );
-    const multiIssueDesign: CardDesign = {
-      ...emptyDesign(fixtureColorsTemplate.id),
-      colors: {
-        foreground: "#1E293B",
-        accentSecondary: "#0F172A",
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.textRole).toBe("foreground");
+    expect(issues[0]?.against).toBe("background");
+    expect(issues[0]?.layers).toEqual(moverrBackTextLayers);
+    expect(formatTextLegibilityToasts(moverr01Template, issues)).toEqual([
+      {
+        title: "Low contrast",
+        description: "Primary Text may be hard to read on Background Color.",
       },
-    };
-    const nextIssues = getContrastIssues(fixtureColorsTemplate, multiIssueDesign);
-    const added = getNewContrastIssues(cleanIssues, nextIssues);
+    ]);
+  });
 
-    const addedKeys = added.map((i) => `${i.roleId}:${i.against}`).sort();
-    expect(addedKeys).toEqual([
+  it("reports a text issue when the picked role is the role the text sits against", () => {
+    const design: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      colors: { background: "#FFFFFF" },
+    };
+    const issues = getTextLegibilityIssuesForPick(
+      moverr01Template,
+      design,
+      "background"
+    );
+    expect(issues.map((i) => `${i.textRole}:${i.against}`)).toEqual([
+      "foreground:background",
+    ]);
+  });
+
+  it("returns nothing for a pick unrelated to an existing issue", () => {
+    const design: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      colors: { foreground: "#710222", accent: "#00D743" },
+    };
+    // The issue exists, but picking the accent does not involve its roles.
+    expect(getContrastIssues(moverr01Template, design).length).toBeGreaterThan(0);
+    expect(
+      getTextLegibilityIssuesForPick(moverr01Template, design, "accent")
+    ).toEqual([]);
+  });
+
+  it("returns nothing when the pick fixes the issue", () => {
+    const fixedDesign: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      colors: { foreground: "#FFE066" },
+    };
+    expect(
+      getTextLegibilityIssuesForPick(moverr01Template, fixedDesign, "foreground")
+    ).toEqual([]);
+  });
+
+  it("ignores decorative layers", () => {
+    // Moverr's pattern (accent) is decorative: accent equal to background is fine.
+    const design: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      colors: { accent: "#710222" },
+    };
+    expect(
+      getTextLegibilityIssuesForPick(moverr01Template, design, "accent")
+    ).toEqual([]);
+    expect(
+      getTextLegibilityIssuesForPick(moverr01Template, design, "background")
+    ).toEqual([]);
+  });
+
+  it("ignores artwork and shape issues (text only)", () => {
+    // All back text is empty, so only the logo artworks use foreground.
+    const design: CardDesign = {
+      ...emptyDesign("moverr-01"),
+      text: {
+        fullName: "",
+        title: "",
+        website: "",
+        phone: "",
+        email: "",
+        address: "",
+      },
+      colors: { foreground: "#710222" },
+    };
+    const allIssues = getContrastIssues(moverr01Template, design);
+    expect(allIssues.map((i) => i.layerId).sort()).toEqual(["logo", "logoMark"]);
+    expect(
+      getTextLegibilityIssuesForPick(moverr01Template, design, "foreground")
+    ).toEqual([]);
+  });
+
+  it("groups several pairs and adds 'and N more' to the second toast", () => {
+    const design: CardDesign = {
+      ...emptyDesign(fixtureColorsTemplate.id),
+      colors: { foreground: "#1E293B", accentSecondary: "#0F172A" },
+    };
+    const issues = getTextLegibilityIssuesForPick(
+      fixtureColorsTemplate,
+      design,
+      "background"
+    );
+    // Background is the against role of the back texts, and foregroundMuted is
+    // blended over background, so its pair on the surface is affected too.
+    expect(issues.map((i) => `${i.textRole}:${i.against}`)).toEqual([
+      "foregroundMuted:surface",
       "accentSecondary:background",
       "foreground:background",
+    ]);
+
+    expect(MAX_LEGIBILITY_TOASTS_PER_PICK).toBe(2);
+    expect(formatTextLegibilityToasts(fixtureColorsTemplate, issues)).toEqual([
+      {
+        title: "Low contrast",
+        description: "Secondary Text may be hard to read on Surface Color.",
+      },
+      {
+        title: "Low contrast",
+        description:
+          "Secondary Color may be hard to read on Background Color, and 1 more.",
+      },
+    ]);
+  });
+
+  it("follows linked roles while linked and stops after unlinking", () => {
+    const linkedDesign: CardDesign = {
+      ...emptyDesign(fixtureColorsTemplate.id),
+      colors: { foreground: "#1E293B" },
+    };
+    const linkedPairs = getTextLegibilityIssuesForPick(
+      fixtureColorsTemplate,
+      linkedDesign,
+      "foreground"
+    ).map((i) => `${i.textRole}:${i.against}`);
+    expect(linkedPairs).toEqual([
       "foreground:surface",
       "foregroundMuted:surface",
+      "foreground:background",
     ]);
+
+    const unlinkedDesign: CardDesign = {
+      ...emptyDesign(fixtureColorsTemplate.id),
+      colors: { foreground: "#1E293B", foregroundMuted: "#1E293B" },
+    };
+    const afterUnlink = getTextLegibilityIssuesForPick(
+      fixtureColorsTemplate,
+      unlinkedDesign,
+      "foreground"
+    ).map((i) => `${i.textRole}:${i.against}`);
+    expect(afterUnlink).not.toContain("foregroundMuted:surface");
+    expect(
+      getTextLegibilityIssuesForPick(
+        fixtureColorsTemplate,
+        unlinkedDesign,
+        "foregroundMuted"
+      ).map((i) => `${i.textRole}:${i.against}`)
+    ).toEqual(["foregroundMuted:surface"]);
+  });
+
+  it("accepts several picked roles at once (palette apply)", () => {
+    const paperPalette = fixtureColorsTemplate.palettes!.find(
+      (p) => p.id === "paper"
+    )!;
+    const design: CardDesign = {
+      ...emptyDesign(fixtureColorsTemplate.id),
+      colors: { ...paperPalette.colors, foreground: "#EFE9DF" },
+    };
+    const pairs = getTextLegibilityIssuesForPick(
+      fixtureColorsTemplate,
+      design,
+      Object.keys(paperPalette.colors)
+    ).map((i) => `${i.textRole}:${i.against}`);
+    expect(pairs).toContain("foreground:surface");
   });
 });
