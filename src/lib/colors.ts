@@ -671,11 +671,6 @@ export interface TextLegibilityIssue {
   minRatio: number;
 }
 
-export interface LegibilityToastContent {
-  title: string;
-  description: string;
-}
-
 function collectTextLayerKeys(
   layers: Layer[],
   side: "front" | "back",
@@ -747,27 +742,34 @@ export function getTextLegibilityIssuesForPick(
 }
 
 /**
- * Formats legibility issues into at most `max` toast contents (one per pair).
- * When more pairs exist, the last shown toast gets ", and N more".
+ * Formats legibility issues into at most `max` single-string toast messages.
+ * Up to `max` pairs render verbatim; when more pairs exist, `max - 1` pair
+ * messages are followed by `"{N} more color pairs may be hard to read."`.
  */
 export function formatTextLegibilityToasts(
   template: Template,
   issues: TextLegibilityIssue[],
   max: number = MAX_LEGIBILITY_TOASTS_PER_PICK
-): LegibilityToastContent[] {
+): string[] {
+  if (issues.length === 0 || max <= 0) {
+    return [];
+  }
+
   const labelOf = (roleId: ColorRoleId) =>
     template.colors.find((role) => role.id === roleId)?.label ?? roleId;
-  const shown = issues.slice(0, Math.max(0, max));
-  const extra = issues.length - shown.length;
+  const formatPair = (issue: TextLegibilityIssue) =>
+    `${labelOf(issue.textRole)} may be hard to read on ${labelOf(issue.against)}.`;
 
-  return shown.map((issue, index) => {
-    const base = `${labelOf(issue.textRole)} may be hard to read on ${labelOf(issue.against)}`;
-    const isLast = index === shown.length - 1;
-    return {
-      title: "Low contrast",
-      description: isLast && extra > 0 ? `${base}, and ${extra} more.` : `${base}.`,
-    };
-  });
+  if (issues.length <= max) {
+    return issues.map(formatPair);
+  }
+
+  const shownCount = Math.max(0, max - 1);
+  const remaining = issues.length - shownCount;
+  return [
+    ...issues.slice(0, shownCount).map(formatPair),
+    `${remaining} more color pairs may be hard to read.`,
+  ];
 }
 
 /**

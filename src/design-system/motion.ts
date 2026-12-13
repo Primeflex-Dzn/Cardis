@@ -65,7 +65,7 @@ export const tabsMotionDefaults = {
 } as const;
 
 export const toastMotionDefaults = {
-  maxVisible: 5,
+  maxVisible: 2,
   contrastSettleMs: 400,
 } as const;
 
@@ -273,9 +273,9 @@ export const motionPropSpecs: MotionPropSpec[] = [
   },
   {
     component: "Toast",
-    prop: "position / visibleToasts / offset",
-    defaultValue: `top-center / ${toastMotionDefaults.maxVisible} / 16px`,
-    notes: "Sonner defaults otherwise (look, font, duration, motion); explicit design-system exception, ?motion=slow does not apply",
+    prop: "position / visibleToasts / offset / width",
+    defaultValue: `top-center / ${toastMotionDefaults.maxVisible} / 16px / 424px`,
+    notes: "Sonner richColors light theme (danger-themed error + Warning fill icon); Sonner font/duration/motion exception applies",
   },
   {
     component: "Toast",

@@ -763,11 +763,8 @@ export function ColorsTab({ template }: ColorsTabProps) {
         pickedRoleIds
       );
       const notices = formatTextLegibilityToasts(template, issues);
-      for (const notice of notices) {
-        toast.error({
-          title: notice.title,
-          description: notice.description,
-        });
+      for (const message of notices) {
+        toast.error(message);
       }
     },
     [template]

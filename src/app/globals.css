@@ -25,6 +25,8 @@
   --brand-accent-foreground: #470640;
   --avatar-bg: #E3B8FF;
   --danger: #DC2626;
+  --danger-soft: #FDF2F2;
+  --danger-border: #F8D4D4;
   --warning: #B45309;
   --warning-soft: #FFFBEB;
   --warning-border: #FDE68A;
@@ -72,6 +74,7 @@
   --hex-input-height: 32px;
   --opacity-dimmed: 0.48;
   --toast-viewport-offset: 16px;
+  --toast-width: 424px;
   --tabs-panel-slide-x: 32px;
 
   /* Icon tokens */
@@ -168,6 +171,8 @@
   --color-brand-accent-foreground: var(--brand-accent-foreground);
   --color-avatar-bg: var(--avatar-bg);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-warning-border: var(--warning-border);

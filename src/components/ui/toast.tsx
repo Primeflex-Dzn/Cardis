@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { Warning } from "@phosphor-icons/react";
 import {
   Toaster as SonnerToaster,
   toast as sonnerToast,
@@ -12,8 +13,9 @@ import { toastMotionDefaults } from "@/design-system/motion";
  * The only module in `src/` allowed to import from "sonner"
  * (enforced by `pnpm check:ui-hardcoded`).
  *
- * Toasts intentionally use Sonner's default look, font, motion, and duration.
- * This is an explicit, documented exception to the design system.
+ * Toasts use Sonner's richColors structure with Cardis danger tokens scoped
+ * to error toasts, and Sonner's default font, duration, and motion as an
+ * explicit exception to the design system.
  */
 
 export interface ToastActionOption {
@@ -28,37 +30,48 @@ export interface ToastOptions {
   cancel?: ToastActionOption;
 }
 
-function toSonnerData(options: ToastOptions): ExternalToast {
-  return {
-    description: options.description,
-    action: options.action,
-    cancel: options.cancel,
-  };
+export type ToastInput = string | ToastOptions;
+
+function toSonnerArgs(input: ToastInput): [string, ExternalToast | undefined] {
+  if (typeof input === "string") {
+    return [input, undefined];
+  }
+  const hasData =
+    input.description !== undefined ||
+    input.action !== undefined ||
+    input.cancel !== undefined;
+  if (!hasData) {
+    return [input.title, undefined];
+  }
+  return [
+    input.title,
+    {
+      description: input.description,
+      action: input.action,
+      cancel: input.cancel,
+    },
+  ];
 }
 
 export interface ToastCallable {
-  (options: ToastOptions): string | number;
-  message: (options: ToastOptions) => string | number;
-  success: (options: ToastOptions) => string | number;
-  info: (options: ToastOptions) => string | number;
-  warning: (options: ToastOptions) => string | number;
-  error: (options: ToastOptions) => string | number;
+  (input: ToastInput): string | number;
+  message: (input: ToastInput) => string | number;
+  success: (input: ToastInput) => string | number;
+  info: (input: ToastInput) => string | number;
+  warning: (input: ToastInput) => string | number;
+  error: (input: ToastInput) => string | number;
   dismiss: (id?: string | number) => void;
 }
 
-const message = (options: ToastOptions) =>
-  sonnerToast.message(options.title, toSonnerData(options));
+const message = (input: ToastInput) =>
+  sonnerToast.message(...toSonnerArgs(input));
 
 export const toast: ToastCallable = Object.assign(message, {
   message,
-  success: (options: ToastOptions) =>
-    sonnerToast.success(options.title, toSonnerData(options)),
-  info: (options: ToastOptions) =>
-    sonnerToast.info(options.title, toSonnerData(options)),
-  warning: (options: ToastOptions) =>
-    sonnerToast.warning(options.title, toSonnerData(options)),
-  error: (options: ToastOptions) =>
-    sonnerToast.error(options.title, toSonnerData(options)),
+  success: (input: ToastInput) => sonnerToast.success(...toSonnerArgs(input)),
+  info: (input: ToastInput) => sonnerToast.info(...toSonnerArgs(input)),
+  warning: (input: ToastInput) => sonnerToast.warning(...toSonnerArgs(input)),
+  error: (input: ToastInput) => sonnerToast.error(...toSonnerArgs(input)),
   dismiss: (id?: string | number) => {
     sonnerToast.dismiss(id);
   },
@@ -71,6 +84,25 @@ export function Toaster() {
       offset="var(--toast-viewport-offset)"
       visibleToasts={toastMotionDefaults.maxVisible}
       theme="light"
+      richColors
+      style={
+        {
+          "--width": "var(--toast-width)",
+          "--error-bg": "var(--danger-soft)",
+          "--error-border": "var(--danger-border)",
+          "--error-text": "var(--danger)",
+        } as React.CSSProperties
+      }
+      icons={{
+        error: (
+          <Warning
+            size={16}
+            weight="fill"
+            className="text-danger"
+            aria-hidden="true"
+          />
+        ),
+      }}
     />
   );
 }

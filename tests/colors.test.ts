@@ -525,10 +525,7 @@ describe("getTextLegibilityIssuesForPick & formatTextLegibilityToasts", () => {
     expect(issues[0]?.against).toBe("background");
     expect(issues[0]?.layers).toEqual(moverrBackTextLayers);
     expect(formatTextLegibilityToasts(moverr01Template, issues)).toEqual([
-      {
-        title: "Low contrast",
-        description: "Primary Text may be hard to read on Background Color.",
-      },
+      "Primary Text may be hard to read on Background Color.",
     ]);
   });
 
@@ -604,35 +601,67 @@ describe("getTextLegibilityIssuesForPick & formatTextLegibilityToasts", () => {
     ).toEqual([]);
   });
 
-  it("groups several pairs and adds 'and N more' to the second toast", () => {
-    const design: CardDesign = {
+  it("returns up to two pair messages directly and summarizes overflow as '{N} more color pairs may be hard to read.'", () => {
+    const twoPairDesign: CardDesign = {
+      ...emptyDesign(fixtureColorsTemplate.id),
+      colors: { foreground: "#1E293B" },
+    };
+    const twoIssues = getTextLegibilityIssuesForPick(
+      fixtureColorsTemplate,
+      twoPairDesign,
+      "background"
+    );
+    expect(twoIssues.map((i) => `${i.textRole}:${i.against}`)).toEqual([
+      "foregroundMuted:surface",
+      "foreground:background",
+    ]);
+    expect(formatTextLegibilityToasts(fixtureColorsTemplate, twoIssues)).toEqual([
+      "Secondary Text may be hard to read on Surface Color.",
+      "Primary Text may be hard to read on Background Color.",
+    ]);
+
+    const threePairDesign: CardDesign = {
       ...emptyDesign(fixtureColorsTemplate.id),
       colors: { foreground: "#1E293B", accentSecondary: "#0F172A" },
     };
-    const issues = getTextLegibilityIssuesForPick(
+    const threeIssues = getTextLegibilityIssuesForPick(
       fixtureColorsTemplate,
-      design,
+      threePairDesign,
       "background"
     );
-    // Background is the against role of the back texts, and foregroundMuted is
-    // blended over background, so its pair on the surface is affected too.
-    expect(issues.map((i) => `${i.textRole}:${i.against}`)).toEqual([
+    expect(threeIssues.map((i) => `${i.textRole}:${i.against}`)).toEqual([
       "foregroundMuted:surface",
       "accentSecondary:background",
       "foreground:background",
     ]);
-
     expect(MAX_LEGIBILITY_TOASTS_PER_PICK).toBe(2);
-    expect(formatTextLegibilityToasts(fixtureColorsTemplate, issues)).toEqual([
-      {
-        title: "Low contrast",
-        description: "Secondary Text may be hard to read on Surface Color.",
-      },
-      {
-        title: "Low contrast",
-        description:
-          "Secondary Color may be hard to read on Background Color, and 1 more.",
-      },
+    expect(
+      formatTextLegibilityToasts(fixtureColorsTemplate, threeIssues)
+    ).toEqual([
+      "Secondary Text may be hard to read on Surface Color.",
+      "2 more color pairs may be hard to read.",
+    ]);
+
+    const fourPairDesign: CardDesign = {
+      ...emptyDesign(fixtureColorsTemplate.id),
+      colors: { foreground: "#334155", accentSecondary: "#1E293B" },
+    };
+    const fourIssues = getTextLegibilityIssuesForPick(
+      fixtureColorsTemplate,
+      fourPairDesign,
+      ["foreground", "accentSecondary", "surface", "background"]
+    );
+    expect(fourIssues.map((i) => `${i.textRole}:${i.against}`)).toEqual([
+      "foreground:surface",
+      "foregroundMuted:surface",
+      "accentSecondary:background",
+      "foreground:background",
+    ]);
+    expect(
+      formatTextLegibilityToasts(fixtureColorsTemplate, fourIssues)
+    ).toEqual([
+      "Primary Text may be hard to read on Surface Color.",
+      "3 more color pairs may be hard to read.",
     ]);
   });
 
