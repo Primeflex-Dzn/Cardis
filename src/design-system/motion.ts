@@ -76,6 +76,23 @@ export const tabPanelMotionDefaults = {
   easing: motionEasings.standard,
 } as const;
 
+export const tooltipMotionDefaults = {
+  openDelayMs: 80,
+  skipWindowMs: 400,
+  openDurationMs: motionDurations.fast,
+  openEase: [0, 0, 0.2, 1] as const,
+  openScale: 0.98,
+  openDistancePx: 0,
+  openBlurPx: 0,
+  travelDurationMs: 160,
+  travelEase: [0.22, 1, 0.36, 1] as const,
+  closeDurationMs: 0,
+  reducedFadeDurationMs: 80,
+  offsetPx: 8,
+  viewportPaddingPx: 8,
+  maxWidthPx: 240,
+} as const;
+
 export interface MotionTokenSpec {
   category: "Duration" | "Easing" | "Spring";
   name: string;
@@ -150,7 +167,7 @@ export const motionTokenSpecs: MotionTokenSpec[] = [
 ];
 
 export interface MotionPropSpec {
-  component: "FlipCard" | "MagneticCard" | "Tabs" | "TabsPanels" | "Toast";
+  component: "FlipCard" | "MagneticCard" | "Tabs" | "TabsPanels" | "Toast" | "Tooltip";
   prop: string;
   defaultValue: string;
   notes: string;
@@ -282,6 +299,18 @@ export const motionPropSpecs: MotionPropSpec[] = [
     prop: "contrastSettleMs",
     defaultValue: `${toastMotionDefaults.contrastSettleMs}ms`,
     notes: "Stable period before a typed hex or keyboard picker change counts as a completed pick (--contrast-toast-settle)",
+  },
+  {
+    component: "Tooltip",
+    prop: "openDelay / skipWindow",
+    defaultValue: `${tooltipMotionDefaults.openDelayMs}ms / ${tooltipMotionDefaults.skipWindowMs}ms`,
+    notes: "First tooltip waits 80ms; moving within 400ms skips delay (not scaled by ?motion=slow)",
+  },
+  {
+    component: "Tooltip",
+    prop: "openDuration / travelDuration / closeDuration",
+    defaultValue: `${tooltipMotionDefaults.openDurationMs}ms / ${tooltipMotionDefaults.travelDurationMs}ms / ${tooltipMotionDefaults.closeDurationMs}ms`,
+    notes: "Fade + 0.98 scale open, cubic-bezier(0.22, 1, 0.36, 1) travel between triggers, instant 0ms close; durations scale with ?motion=slow",
   },
 ];
 

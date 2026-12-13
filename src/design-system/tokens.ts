@@ -1,4 +1,4 @@
-export type TokenStatus = "paper" | "derived";
+export type TokenStatus = "paper" | "reference" | "derived";
 
 export interface CssVarToken {
   name: string;
@@ -610,6 +610,14 @@ export const shadowTokens: CssVarToken[] = [
     source: "Derived elevation for Popover container (not designed in Paper)",
     status: "derived",
   },
+  {
+    name: "shadow-tooltip",
+    cssVar: "--shadow-tooltip",
+    value: "0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 2px 6px 0px rgba(0, 0, 0, 0.05), 0px 4px 42px 0px rgba(0, 0, 0, 0.06)",
+    role: "Subtle hairline outline and layered soft shadow for floating tooltips",
+    source: "transitions.dev Tooltip open/close (--tt-shadow)",
+    status: "reference",
+  },
 ];
 
 export const borderTokens: CssVarToken[] = [
@@ -774,6 +782,30 @@ export const layoutTokens: CssVarToken[] = [
     value: "32px",
     role: "Horizontal slide distance during directional tab-panel transitions",
     source: "Derived motion distance for TabsPanels transitions",
+    status: "derived",
+  },
+  {
+    name: "tooltip-offset",
+    cssVar: "--tooltip-offset",
+    value: "8px",
+    role: "Gap between a tooltip trigger edge and the floating tooltip surface",
+    source: "transitions.dev Tooltip open/close (bottom: calc(100% + 8px))",
+    status: "reference",
+  },
+  {
+    name: "tooltip-max-width",
+    cssVar: "--tooltip-max-width",
+    value: "240px",
+    role: "Maximum width of tooltip surface before wrapping multi-word text",
+    source: "Derived readable max-width (transitions.dev uses nowrap without max-width)",
+    status: "derived",
+  },
+  {
+    name: "tooltip-viewport-padding",
+    cssVar: "--tooltip-viewport-padding",
+    value: "8px",
+    role: "Minimum viewport edge clearance for tooltip collision flipping",
+    source: "Derived viewport safety margin for Floating UI collision detection",
     status: "derived",
   },
 ];
@@ -1051,6 +1083,226 @@ export const motionTokens: CssVarToken[] = [
     role: "Stable period before a typed hex or keyboard picker change counts as a completed pick for the legibility toast",
     source: "Derived settle timing for Colors tab contrast toasts",
     status: "derived",
+  },
+  {
+    name: "tooltip-open-delay",
+    cssVar: "--tooltip-open-delay",
+    value: "80ms",
+    role: "Hover/focus open delay before showing the first tooltip in a session",
+    source: "transitions.dev Tooltip open/close (--tt-delay)",
+    status: "reference",
+  },
+  {
+    name: "tooltip-skip-window",
+    cssVar: "--tooltip-skip-window",
+    value: "400ms",
+    role: "Grace window after closing a tooltip during which the next trigger opens immediately without delay",
+    source: "Derived skip-delay window matching shared tooltip group behavior",
+    status: "derived",
+  },
+  {
+    name: "tooltip-close-duration",
+    cssVar: "--tooltip-close-duration",
+    value: "0ms",
+    role: "Tooltip exit duration on leave (instant out, overriding reference 50ms fade-out)",
+    source: "Derived instant-out rule for Cardis tooltips (transitions.dev uses 50ms)",
+    status: "derived",
+  },
+  {
+    name: "tooltip-travel-duration",
+    cssVar: "--tooltip-travel-duration",
+    value: "160ms",
+    role: "Duration for tooltip position travel and width glide between adjacent triggers",
+    source: "transitions.dev Tooltip open/close (--tt-move-dur)",
+    status: "reference",
+  },
+  {
+    name: "tooltip-travel-ease",
+    cssVar: "--tooltip-travel-ease",
+    value: "cubic-bezier(0.22, 1, 0.36, 1)",
+    role: "Easing curve for tooltip travel between triggers",
+    source: "transitions.dev Tooltip open/close (--tt-move-ease)",
+    status: "reference",
+  },
+  {
+    name: "tooltip-open-ease",
+    cssVar: "--tooltip-open-ease",
+    value: "ease-out",
+    role: "Easing curve for initial tooltip opacity and scale entrance",
+    source: "transitions.dev Tooltip open/close (--tt-in-ease)",
+    status: "reference",
+  },
+  {
+    name: "tooltip-open-scale",
+    cssVar: "--tooltip-open-scale",
+    value: "0.98",
+    role: "Initial scale when a tooltip opens before settling to 1",
+    source: "transitions.dev Tooltip open/close (--tt-scale)",
+    status: "reference",
+  },
+  {
+    name: "tooltip-open-distance",
+    cssVar: "--tooltip-open-distance",
+    value: "0px",
+    role: "Entrance translation offset along placement axis (none in reference)",
+    source: "transitions.dev Tooltip open/close (scales from 0.98 at 50% 100%, 0px shift)",
+    status: "reference",
+  },
+  {
+    name: "tooltip-open-blur",
+    cssVar: "--tooltip-open-blur",
+    value: "0px",
+    role: "Entrance blur filter radius (none in reference)",
+    source: "transitions.dev Tooltip open/close (no blur filter)",
+    status: "reference",
+  },
+];
+
+export interface TooltipTokenUsage {
+  name: string;
+  cssVar: string;
+  value: string;
+  role: string;
+  status: TokenStatus;
+  usage: string;
+}
+
+export const tooltipTokenUsages: TooltipTokenUsage[] = [
+  {
+    name: "primary",
+    cssVar: "--primary",
+    value: "#1A1A1A",
+    role: "Tooltip dark surface background (maps reference #222222 onto Cardis primary)",
+    status: "paper",
+    usage: "Surface background",
+  },
+  {
+    name: "primary-foreground",
+    cssVar: "--primary-foreground",
+    value: "#FFFFFF",
+    role: "Tooltip text color (maps reference #f0f0f0 onto Cardis primary-foreground)",
+    status: "paper",
+    usage: "Title & body text",
+  },
+  {
+    name: "radius-md",
+    cssVar: "--radius-md",
+    value: "8px",
+    role: "Tooltip corner radius (matches reference 8px CSS token)",
+    status: "paper",
+    usage: "Corner radius",
+  },
+  {
+    name: "space-2",
+    cssVar: "--space-2",
+    value: "8px",
+    role: "Tooltip vertical padding (matches reference 8px 12px)",
+    status: "paper",
+    usage: "Vertical padding",
+  },
+  {
+    name: "space-3",
+    cssVar: "--space-3",
+    value: "12px",
+    role: "Tooltip horizontal padding (matches reference 8px 12px)",
+    status: "paper",
+    usage: "Horizontal padding",
+  },
+  {
+    name: "shadow-tooltip",
+    cssVar: "--shadow-tooltip",
+    value: "0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 2px 6px 0px rgba(0, 0, 0, 0.05), 0px 4px 42px 0px rgba(0, 0, 0, 0.06)",
+    role: "1px subtle outline + soft elevation shadow",
+    status: "reference",
+    usage: "Elevation & hairline",
+  },
+  {
+    name: "tooltip-offset",
+    cssVar: "--tooltip-offset",
+    value: "8px",
+    role: "Gap between trigger and tooltip popup",
+    status: "reference",
+    usage: "Trigger offset",
+  },
+  {
+    name: "tooltip-max-width",
+    cssVar: "--tooltip-max-width",
+    value: "240px",
+    role: "Maximum width before text wraps cleanly",
+    status: "derived",
+    usage: "Wrap constraint",
+  },
+  {
+    name: "tooltip-viewport-padding",
+    cssVar: "--tooltip-viewport-padding",
+    value: "8px",
+    role: "Minimum viewport edge clearance when collision flipping",
+    status: "derived",
+    usage: "Collision padding",
+  },
+  {
+    name: "tooltip-open-delay",
+    cssVar: "--tooltip-open-delay",
+    value: "80ms",
+    role: "Hover/focus delay before opening the first tooltip",
+    status: "reference",
+    usage: "Initial open delay",
+  },
+  {
+    name: "tooltip-skip-window",
+    cssVar: "--tooltip-skip-window",
+    value: "400ms",
+    role: "Window after closing where moving to another trigger opens immediately",
+    status: "derived",
+    usage: "Skip-delay window",
+  },
+  {
+    name: "motion-duration-fast",
+    cssVar: "--motion-duration-fast",
+    value: "150ms",
+    role: "Open fade & scale duration (matches reference --tt-in-dur)",
+    status: "derived",
+    usage: "Open animation duration",
+  },
+  {
+    name: "tooltip-open-ease",
+    cssVar: "--tooltip-open-ease",
+    value: "ease-out",
+    role: "Open entrance easing curve",
+    status: "reference",
+    usage: "Open animation easing",
+  },
+  {
+    name: "tooltip-open-scale",
+    cssVar: "--tooltip-open-scale",
+    value: "0.98",
+    role: "Starting scale on first appearance",
+    status: "reference",
+    usage: "Open scale",
+  },
+  {
+    name: "tooltip-travel-duration",
+    cssVar: "--tooltip-travel-duration",
+    value: "160ms",
+    role: "Travel glide duration when moving between active triggers",
+    status: "reference",
+    usage: "Travel duration",
+  },
+  {
+    name: "tooltip-travel-ease",
+    cssVar: "--tooltip-travel-ease",
+    value: "cubic-bezier(0.22, 1, 0.36, 1)",
+    role: "Out-cubic travel easing curve between triggers",
+    status: "reference",
+    usage: "Travel easing",
+  },
+  {
+    name: "tooltip-close-duration",
+    cssVar: "--tooltip-close-duration",
+    value: "0ms",
+    role: "Instant close with no exit animation",
+    status: "derived",
+    usage: "Instant out",
   },
 ];
 

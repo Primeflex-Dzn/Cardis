@@ -73,6 +73,9 @@
   --toast-viewport-offset: 16px;
   --toast-width: 424px;
   --tabs-panel-slide-x: 32px;
+  --tooltip-offset: 8px;
+  --tooltip-max-width: 240px;
+  --tooltip-viewport-padding: 8px;
 
   /* Icon tokens */
   --icon-sm: 14px;
@@ -91,6 +94,15 @@
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --contrast-toast-settle: 400ms;
+  --tooltip-open-delay: 80ms;
+  --tooltip-skip-window: 400ms;
+  --tooltip-close-duration: 0ms;
+  --tooltip-travel-duration: 160ms;
+  --tooltip-travel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tooltip-open-ease: ease-out;
+  --tooltip-open-scale: 0.98;
+  --tooltip-open-distance: 0px;
+  --tooltip-open-blur: 0px;
 
   /* Shadcn semantic mappings */
   --background: var(--canvas);
@@ -127,6 +139,7 @@
   --shadow-input-error: 0px 0px 0px 1px #FFFFFF, 0px 0px 0px 2px #DC2626;
   --shadow-card: 0px 16px 36px -12px rgba(0, 0, 0, 0.18), 0px 6px 14px -6px rgba(0, 0, 0, 0.10);
   --shadow-popover: 0px 10px 30px -10px rgba(0, 0, 0, 0.14), 0px 4px 12px -4px rgba(0, 0, 0, 0.08);
+  --shadow-tooltip: 0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 2px 6px 0px rgba(0, 0, 0, 0.05), 0px 4px 42px 0px rgba(0, 0, 0, 0.06);
 }
 
 @theme inline {
