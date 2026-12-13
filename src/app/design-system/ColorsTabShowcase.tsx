@@ -163,7 +163,7 @@ export function ColorsTabShowcase() {
 
         <ShowcaseItem
           title="Default independent section (Paper)"
-          description="Label, bordered card, 5 preset swatches + rainbow custom trigger, compact hex input."
+          description="Label, bordered card, 5 preset swatches in a radiogroup (selected swatch shows ring), separate rainbow button (no selection ring), compact hex input."
           testId="ds-colors-default"
         >
           <ColorRoleSection
@@ -218,7 +218,7 @@ export function ColorsTabShowcase() {
 
         <ShowcaseItem
           title="Custom / unlinked role (Derived)"
-          description="Unlinked override shows LinkBreak action to re-match Primary Text and rainbow ring on custom hex."
+          description="Unlinked override shows LinkBreak (bold) action to re-match Primary Text; no swatch shows a ring when the custom hex matches no preset (the hex field shows the value)."
           testId="ds-colors-unlinked"
         >
           <ColorRoleSection
@@ -277,7 +277,7 @@ export function ColorsTabShowcase() {
 
         <ShowcaseItem
           title="Contrast header indicator & Invalid hex (Derived)"
-          description="Non-blocking WCAG 3:1 amber Warning icon in header (plus debounced toast in editor), and invalid hex error state."
+          description="Non-blocking WCAG 3:1 amber Warning icon (fill) beside Reset (bold) in header (plus text-legibility error toasts on completed picks in editor), and invalid hex error state."
           testId="ds-colors-warning-and-error"
         >
           <div className="flex flex-col gap-4">
