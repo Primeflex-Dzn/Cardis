@@ -45,17 +45,27 @@ import { ComponentShowcase } from "./ComponentShowcase";
 import { MotionShowcase } from "./MotionShowcase";
 import { TemplateEngineShowcase } from "./TemplateEngineShowcase";
 import { ToastShowcase } from "./ToastShowcase";
+import { TooltipShowcase } from "./TooltipShowcase";
 
 function StatusTag({ status }: { status: TokenStatus }) {
+  const styles =
+    status === "paper"
+      ? "bg-surface-muted text-text"
+      : status === "reference"
+        ? "bg-primary text-primary-foreground"
+        : "bg-brand-accent-soft text-brand-accent-foreground";
+  const label =
+    status === "paper"
+      ? "Paper"
+      : status === "reference"
+        ? "Reference"
+        : "Derived";
+
   return (
     <span
-      className={
-        status === "paper"
-          ? "inline-flex items-center rounded-xs bg-surface-muted px-1.5 py-0.5 text-[10px] leading-3 font-medium text-text"
-          : "inline-flex items-center rounded-xs bg-brand-accent-soft px-1.5 py-0.5 text-[10px] leading-3 font-medium text-brand-accent-foreground"
-      }
+      className={`inline-flex items-center rounded-xs px-1.5 py-0.5 text-[10px] leading-3 font-medium ${styles}`}
     >
-      {status === "paper" ? "Paper" : "Derived"}
+      {label}
     </span>
   );
 }
@@ -420,6 +430,14 @@ export default function DesignSystemPage() {
             Toast Notifications (Sonner richColors, danger error override)
           </h2>
           <ToastShowcase />
+        </section>
+
+        {/* Tooltip */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
+            Tooltip (Shared traveling surface — transitions.dev reference)
+          </h2>
+          <TooltipShowcase />
         </section>
 
         {/* Motion */}
