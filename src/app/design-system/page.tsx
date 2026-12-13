@@ -417,7 +417,7 @@ export default function DesignSystemPage() {
         {/* Toast */}
         <section className="flex flex-col gap-4">
           <h2 className="text-sm leading-5 font-medium tracking-[-0.2px] text-text">
-            Toast Notifications (Sonner default, exception)
+            Toast Notifications (Sonner richColors, danger error override)
           </h2>
           <ToastShowcase />
         </section>

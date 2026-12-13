@@ -277,7 +277,7 @@ export function ColorsTabShowcase() {
 
         <ShowcaseItem
           title="Contrast header indicator & Invalid hex (Derived)"
-          description="Non-blocking WCAG 3:1 amber Warning icon (fill) beside Reset (bold) in header (plus text-legibility error toasts on completed picks in editor), and invalid hex error state."
+          description="Non-blocking WCAG 3:1 danger-colored Warning icon (fill) beside Reset (bold) in header (plus single-line rich error toasts on completed text picks in editor), and invalid hex error state."
           testId="ds-colors-warning-and-error"
         >
           <div className="flex flex-col gap-4">
