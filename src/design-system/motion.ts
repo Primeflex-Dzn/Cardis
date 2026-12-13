@@ -65,15 +65,8 @@ export const tabsMotionDefaults = {
 } as const;
 
 export const toastMotionDefaults = {
-  maxVisible: 3,
-  enterY: 12,
-  durations: {
-    success: 3000,
-    default: 4000,
-    warning: 7000,
-    error: 0,
-  },
-  contrastDebounceMs: 600,
+  maxVisible: 5,
+  contrastSettleMs: 400,
 } as const;
 
 export const tabPanelMotionDefaults = {
@@ -280,21 +273,15 @@ export const motionPropSpecs: MotionPropSpec[] = [
   },
   {
     component: "Toast",
-    prop: "enterY / maxVisible",
-    defaultValue: `${toastMotionDefaults.enterY}px / ${toastMotionDefaults.maxVisible}`,
-    notes: "Vertical enter/exit slide distance (--toast-enter-y) and stack limit with FIFO queue",
+    prop: "position / visibleToasts / offset",
+    defaultValue: `top-center / ${toastMotionDefaults.maxVisible} / 16px`,
+    notes: "Sonner defaults otherwise (look, font, duration, motion); explicit design-system exception, ?motion=slow does not apply",
   },
   {
     component: "Toast",
-    prop: "durations (auto-dismiss)",
-    defaultValue: "success 3s / default 4s / warning 7s / error sticky",
-    notes: "Derived duration tokens paused automatically on pointer hover and keyboard focus",
-  },
-  {
-    component: "Toast",
-    prop: "contrastDebounceMs",
-    defaultValue: `${toastMotionDefaults.contrastDebounceMs}ms`,
-    notes: "Wait time after color edits stop before emitting contrast warning toasts (--contrast-toast-debounce)",
+    prop: "contrastSettleMs",
+    defaultValue: `${toastMotionDefaults.contrastSettleMs}ms`,
+    notes: "Stable period before a typed hex or keyboard picker change counts as a completed pick (--contrast-toast-settle)",
   },
 ];
 

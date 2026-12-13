@@ -31,8 +31,26 @@ function walk(dir, files = []) {
   return files;
 }
 
+const ALLOWED_SONNER_IMPORTER = path.join(srcDir, "components", "ui", "toast.tsx");
+const SONNER_IMPORT_REGEX =
+  /(?:from\s+["']sonner["']|\bimport\s+["']sonner["']|\bimport\s*\(\s*["']sonner["']\s*\)|\brequire\s*\(\s*["']sonner["']\s*\))/;
+
+function walkAllSrc(dir, files = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkAllSrc(fullPath, files);
+    } else if (entry.isFile() && /\.(ts|tsx|js|jsx|mjs)$/.test(entry.name)) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
 const files = walk(srcDir);
+const allSrcFiles = walkAllSrc(srcDir);
 const violations = [];
+const sonnerViolations = [];
 
 for (const filePath of files) {
   const content = fs.readFileSync(filePath, "utf8");
@@ -51,12 +69,36 @@ for (const filePath of files) {
   });
 }
 
-if (violations.length > 0) {
-  console.error(
-    "check:ui-hardcoded failed — found raw hex colors in app UI files:\n" +
-      violations.map((v) => `  - ${v.file}:${v.line} (${v.hex})`).join("\n")
-  );
+for (const filePath of allSrcFiles) {
+  if (filePath === ALLOWED_SONNER_IMPORTER) continue;
+  const content = fs.readFileSync(filePath, "utf8");
+  const lines = content.split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    if (SONNER_IMPORT_REGEX.test(line)) {
+      sonnerViolations.push({
+        file: path.relative(rootDir, filePath),
+        line: idx + 1,
+      });
+    }
+  });
+}
+
+if (violations.length > 0 || sonnerViolations.length > 0) {
+  if (violations.length > 0) {
+    console.error(
+      "check:ui-hardcoded failed — found raw hex colors in app UI files:\n" +
+        violations.map((v) => `  - ${v.file}:${v.line} (${v.hex})`).join("\n")
+    );
+  }
+  if (sonnerViolations.length > 0) {
+    console.error(
+      "check:ui-hardcoded failed — direct \"sonner\" imports must go through src/components/ui/toast.tsx:\n" +
+        sonnerViolations.map((v) => `  - ${v.file}:${v.line}`).join("\n")
+    );
+  }
   process.exit(1);
 }
 
-console.log(`check:ui-hardcoded passed (${files.length} UI files scanned, 0 raw hex colors).`);
+console.log(
+  `check:ui-hardcoded passed (${files.length} UI files scanned for raw hex colors; ${allSrcFiles.length} src files checked for wrapper-only sonner imports).`
+);
